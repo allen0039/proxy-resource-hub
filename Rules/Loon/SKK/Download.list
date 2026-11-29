@@ -3,9 +3,9 @@
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/download.conf
 # Source: https://ruleset.skk.moe/List/non_ip/download.conf
-# Upstream Last Updated: 2026-11-27T12:05:50.058Z (domainset)
+# Upstream Last Updated: 2026-11-28T10:10:52.699Z (domainset)
 # Upstream Last Updated: 2026-08-05T12:33:04.408Z (non_ip)
-# Rule count: 1975
+# Rule count: 1979
 
 DOMAIN,7h15.ru1353t.1s.m4d3.by.5ukk4w.skk.moe
 DOMAIN-SUFFIX,gcr.io
@@ -227,6 +227,7 @@ DOMAIN-SUFFIX,packagist.org
 DOMAIN,repo.xtom.com
 DOMAIN,repository.su
 DOMAIN-SUFFIX,s3.yandex.net
+DOMAIN-SUFFIX,sbcmirror.org
 DOMAIN,sft.if.usp.br
 DOMAIN,ubuntu.dts.mg
 DOMAIN,ubuntu.nic.cz
@@ -350,6 +351,7 @@ DOMAIN,apache.hippo.nl
 DOMAIN,apache.is.co.za
 DOMAIN,apache.saix.net
 DOMAIN,apache.uvigo.es
+DOMAIN,apt.armbian.com
 DOMAIN,apt.izzysoft.de
 DOMAIN,c.1password.com
 DOMAIN,cdn.altstore.io
@@ -472,6 +474,7 @@ DOMAIN,archlinux.nic.cz
 DOMAIN-SUFFIX,artifacts.ui.com
 DOMAIN,aus5.mozilla.org
 DOMAIN,b2.mcarchive.net
+DOMAIN,beta.armbian.com
 DOMAIN,boot.netboot.xyz
 DOMAIN,cdimage.kali.org
 DOMAIN-SUFFIX,cdn.blizzard.com
@@ -804,6 +807,7 @@ DOMAIN,ftp.tu-chemnitz.de
 DOMAIN-SUFFIX,ftp2.de.debian.org
 DOMAIN,ftpmirror.your.org
 DOMAIN,ftpserv.tudelft.nl
+DOMAIN,github.armbian.com
 DOMAIN,index.rubygems.org
 DOMAIN,maven.fabricmc.net
 DOMAIN,maven.is-quite.gay

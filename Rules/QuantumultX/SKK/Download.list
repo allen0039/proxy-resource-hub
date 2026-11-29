@@ -3,9 +3,9 @@
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/download.conf
 # Source: https://ruleset.skk.moe/List/non_ip/download.conf
-# Upstream Last Updated: 2026-11-27T12:05:50.058Z (domainset)
+# Upstream Last Updated: 2026-11-28T10:10:52.699Z (domainset)
 # Upstream Last Updated: 2026-08-05T12:33:04.408Z (non_ip)
-# Rule count: 1975
+# Rule count: 1979
 
 host, 7h15.ru1353t.1s.m4d3.by.5ukk4w.skk.moe, proxy
 host-suffix, gcr.io, proxy
@@ -227,6 +227,7 @@ host-suffix, packagist.org, proxy
 host, repo.xtom.com, proxy
 host, repository.su, proxy
 host-suffix, s3.yandex.net, proxy
+host-suffix, sbcmirror.org, proxy
 host, sft.if.usp.br, proxy
 host, ubuntu.dts.mg, proxy
 host, ubuntu.nic.cz, proxy
@@ -350,6 +351,7 @@ host, apache.hippo.nl, proxy
 host, apache.is.co.za, proxy
 host, apache.saix.net, proxy
 host, apache.uvigo.es, proxy
+host, apt.armbian.com, proxy
 host, apt.izzysoft.de, proxy
 host, c.1password.com, proxy
 host, cdn.altstore.io, proxy
@@ -472,6 +474,7 @@ host, archlinux.nic.cz, proxy
 host-suffix, artifacts.ui.com, proxy
 host, aus5.mozilla.org, proxy
 host, b2.mcarchive.net, proxy
+host, beta.armbian.com, proxy
 host, boot.netboot.xyz, proxy
 host, cdimage.kali.org, proxy
 host-suffix, cdn.blizzard.com, proxy
@@ -804,6 +807,7 @@ host, ftp.tu-chemnitz.de, proxy
 host-suffix, ftp2.de.debian.org, proxy
 host, ftpmirror.your.org, proxy
 host, ftpserv.tudelft.nl, proxy
+host, github.armbian.com, proxy
 host, index.rubygems.org, proxy
 host, maven.fabricmc.net, proxy
 host, maven.is-quite.gay, proxy
