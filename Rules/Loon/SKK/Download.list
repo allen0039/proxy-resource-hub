@@ -3,11 +3,11 @@
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/download.conf
 # Source: https://ruleset.skk.moe/List/non_ip/download.conf
-# Upstream Last Updated: 2026-11-28T10:10:52.699Z (domainset)
-# Upstream Last Updated: 2026-08-05T12:33:04.408Z (non_ip)
-# Rule count: 1979
+# Upstream Last Updated: 2026-12-01T08:33:55.846Z (domainset)
+# Upstream Last Updated: 2026-11-30T09:44:05.915Z (non_ip)
+# Rule count: 1980
 
-DOMAIN,7h15.ru1353t.1s.m4d3.by.5ukk4w.skk.moe
+DOMAIN,7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe
 DOMAIN-SUFFIX,gcr.io
 DOMAIN,ghp.ci
 DOMAIN-SUFFIX,k8s.io
@@ -878,6 +878,7 @@ DOMAIN,pkg.cloudflare.com
 DOMAIN,pkgs.tailscale.com
 DOMAIN,registry.npmjs.com
 DOMAIN,registry.npmjs.org
+DOMAIN,releases.astral.sh
 DOMAIN,repo.ialab.dsu.edu
 DOMAIN,repo.sleeping.town
 DOMAIN,repo2.shinjiru.com
