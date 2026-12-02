@@ -12,6 +12,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from time import sleep
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
@@ -20,6 +21,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 16 * 1024 * 1024
+OWNED_RULES_URL = 'https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/'
 EGERN_FIELDS = {
     'domain_set', 'domain_suffix_set', 'domain_keyword_set', 'domain_regex_set',
     'domain_wildcard_set', 'url_regex_set', 'user_agent_set', 'geoip_set',
@@ -121,17 +123,64 @@ def check_url(url, timeout=25, cache_dir=None):
     return result
 
 
+def owned_rule_path(url):
+    if url.startswith(OWNED_RULES_URL + 'Rules/'):
+        path = Path(urlsplit(url).path.removeprefix(urlsplit(OWNED_RULES_URL).path))
+        if '..' not in path.parts:
+            return path
+    return None
+
+
+def verify_owned_rules(urls, root, workers=12, attempts=7, retry_delay=60):
+    expected = {
+        url: hashlib.sha256((root / path).read_bytes()).hexdigest()
+        for url in urls if (path := owned_rule_path(url)) is not None
+    }
+    if not expected:
+        raise ValueError('no active owned rule subscriptions found')
+
+    pending = dict(expected)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for attempt in range(attempts):
+            failures = {}
+            for result in pool.map(check_url, pending):
+                url = result['url']
+                if not result['ok']:
+                    failures[url] = result['error']
+                elif result['sha256'] != expected[url]:
+                    failures[url] = 'published content differs from the checkout'
+            pending = failures
+            if not pending:
+                break
+            if attempt + 1 < attempts:
+                print(f'Waiting for {len(pending)} published rule subscription(s)', flush=True)
+                sleep(retry_delay)
+
+    print(f'Owned rule subscriptions match: {len(expected) - len(pending)}/{len(expected)}')
+    for url, error in pending.items():
+        print(f'{error}: {url}')
+    return int(bool(pending))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config-dir', type=Path, default=ROOT / 'Configs/tool_config')
     parser.add_argument('--report', type=Path)
     parser.add_argument('--workers', type=int, default=12)
+    parser.add_argument('--verify-owned', action='store_true',
+                        help='retry active owned subscriptions until they match the checkout')
     parser.add_argument('--cache-dir', type=Path, help='save the actual downloaded bodies for format/routing validation')
     args = parser.parse_args()
     urls = collect_urls(args.config_dir)
     if not urls:
         parser.error('no active remote rules found')
-    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 24))) as pool:
+    workers = max(1, min(args.workers, 24))
+    if args.verify_owned:
+        try:
+            return verify_owned_rules(urls, ROOT, workers=workers)
+        except (OSError, ValueError) as error:
+            parser.exit(1, f'{error}\n')
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         results = list(pool.map(lambda url: check_url(url, cache_dir=args.cache_dir), sorted(urls)))
     for result in results:
         result['configs'] = urls[result['url']]

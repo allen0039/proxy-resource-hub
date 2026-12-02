@@ -4,17 +4,20 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: "43 2 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: sync-generated-rules-${{ github.ref }}
-  cancel-in-progress: false
+  group: publish-rules-${{ github.ref }}
+  queue: max
 
 jobs:
   sync:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the latest branch state
@@ -34,8 +37,11 @@ jobs:
       - name: Generate client rule files
         run: python3 tools/generate_rules.py
 
-      - name: Run tests
-        run: python3 tools/check_public_privacy.py --check-identity
+      - name: Stage and scan generated changes
+        run: |
+          git add -- Rules
+          git diff --cached --check
+          python3 tools/check_public_privacy.py --staged
       - name: Run regression tests
         run: python3 -m unittest discover -s tests -v
 
@@ -45,14 +51,16 @@ jobs:
       - name: Commit generated changes
         shell: bash
         run: |
-          if git diff --quiet -- Rules; then
+          if git diff --cached --quiet; then
             echo "Generated files are already up to date."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Rules
-          git diff --cached --check
           git commit -m "chore: sync generated rules"
+          python3 tools/check_public_privacy.py --check-identity
           git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Verify published rule subscriptions
+        run: python3 tools/check_remote_rules.py --verify-owned

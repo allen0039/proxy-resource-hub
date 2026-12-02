@@ -4,126 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATOR_PATH = ROOT / "tools" / "generate_rules.py"
-PT_DOMAINS = (
-    "agsvpt.com",
-    "audiences.me",
-    "btschool.club",
-    "crabpt.vip",
-    "cyanbug.net",
-    "discfan.net",
-    "hdarea.club",
-    "hddolby.com",
-    "hdfans.org",
-    "hdhome.org",
-    "hdkyl.in",
-    "hdsky.me",
-    "hhanclub.net",
-    "keepfrds.com",
-    "lemonhd.club",
-    "m-team.cc",
-    "momentpt.top",
-    "nicept.net",
-    "open.cd",
-    "ourbits.club",
-    "piggo.me",
-    "ptchdbits.co",
-    "pterclub.com",
-    "ptlgs.org",
-    "ptsbao.club",
-    "ptskit.com",
-    "pttime.org",
-    "qingwapt.com",
-    "soulvoice.club",
-    "springsunday.net",
-    "sunnypt.top",
-    "totheglory.im",
-    "ubits.club",
-    "ultrahd.net",
-    "zhuque.in",
-    "zmpt.cc",
-)
-PT_EXCLUSIONS = {
-    "pting.club",
-    "invites.fun",
-    "dian115.com",
-    "hdhive.com",
-    "milkie.cc",
-    "hd-torrents.org",
-    "cdn.jsdelivr.net",
-    "mediaarea.net",
-    "github.com",
-    "pixhost.to",
-    "ptyqm.com",
-    "rutracker.org",
-}
-SHOP_REQUIRED_DOMAINS = {
-    "amazon.com",
-    "amazon.co.jp",
-    "amazon.co.uk",
-    "amazonpay.com",
-    "amazonimages.com",
-    "images-amazon.com",
-    "ssl-images-amazon.com",
-    "ebay.com",
-    "ebaycdn.net",
-    "ebayimg.com",
-    "ebaystatic.com",
-    "rei.com",
-    "backcountry.com",
-    "steepandcheap.com",
-    "competitivecyclist.com",
-    "arcteryx.com",
-    "montbell.com",
-    "patagonia.com",
-    "thenorthface.com",
-    "campsaver.com",
-    "gearx.com",
-    "evo.com",
-    "sierra.com",
-}
-SHOP_EXCLUSIONS = {
-    "amazonaws.com",
-    "cloudfront.net",
-    "primevideo.com",
-    "amazonvideo.com",
-    "media-amazon.com",
-    "audible.com",
-    "kindle.com",
-    "imdb.com",
-}
-AI_PRIORITY_DOMAINS = (
-    "gateway.ai.cloudflare.com",
-    "deepseek.com",
-    "default.exp-tas.com",
-    "copilot-proxy.githubusercontent.com",
-    "origin-tracker.githubusercontent.com",
-    "copilot-telemetry.githubusercontent.com",
-    "githubcopilot.com",
-    "clawhub.ai",
-    "open-meteo.com",
-)
-GOOGLE_AI_DOMAINS = (
-    "ai.google.dev",
-    "gemini.google",
-    "gemini.google.com",
-    "gemini.gstatic.com",
-    "aistudio.google.com",
-    "generativeai.google",
-    "makersuite.google.com",
-    "geller-pa.googleapis.com",
-    "aisandbox-pa.googleapis.com",
-    "cloudcode-pa.googleapis.com",
-    "robinfrontend-pa.googleapis.com",
-    "alkalicore-pa.clients6.google.com",
-    "alkalimakersuite-pa.clients6.google.com",
-    "daily-cloudcode-pa.googleapis.com",
-    "generativelanguage.googleapis.com",
-    "proactivebackend-pa.googleapis.com",
-    "content-push.googleapis.com",
-)
 REGIONAL_POLICY_FILES = {
     "香港节点": "hk",
     "美国节点": "us",
@@ -292,7 +177,7 @@ class RuleGeneratorTests(unittest.TestCase):
         generator = load_generator()
         outputs = generator.build_outputs(ROOT)
 
-        self.assertEqual(51, len(outputs))
+        self.assertEqual(62, len(outputs))
         for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
             for ruleset in ("ai", "direct-ai"):
                 expected = ROOT / "Rules" / client / "AI" / f"{ruleset}.list"
@@ -320,12 +205,15 @@ class RuleGeneratorTests(unittest.TestCase):
                 self.assertIn(path, outputs)
                 self.assertEqual(expected_header, outputs[path].splitlines()[0])
                 self.assertEqual(
-                    tuple(f"{rule_type},{value}" for rule_type, value in UU_REMOTE_RULES),
+                    tuple(
+                        f"{rule_type},{value}"
+                        for rule_type, value in generator.parse_process_source(ROOT / UU_REMOTE_SOURCE)
+                    ),
                     rule_lines(outputs[path]),
                 )
-        for client in ("Mihomo", "QuantumultX"):
+        for client, suffix in (("Mihomo", "list"), ("QuantumultX", "list"), ("Egern", "yaml")):
             with self.subTest(client=client):
-                path = ROOT / "Rules" / client / "Custom" / "uuyuancheng.list"
+                path = ROOT / "Rules" / client / "Custom" / f"uuyuancheng.{suffix}"
                 self.assertNotIn(path, outputs)
                 self.assertFalse(path.exists())
 
@@ -451,6 +339,13 @@ class RuleGeneratorTests(unittest.TestCase):
                                 for kind, value in additions
                             )
                             self.assertEqual(rule_lines(before[path]) + extra, rule_lines(after[path]))
+                        path = root / "Rules" / "Egern" / directory / f"{slug}.yaml"
+                        changed.add(path)
+                        expected_yaml = yaml.safe_load(before[path]) or {}
+                        fields = ("domain_set", "domain_suffix_set", "domain_keyword_set")
+                        for field, (_, value) in zip(fields, additions):
+                            expected_yaml.setdefault(field, []).append(value)
+                        self.assertEqual(expected_yaml, yaml.safe_load(after[path]))
                         self.assertEqual(changed, {path for path in before if before[path] != after[path]})
                     finally:
                         source.write_text(original, encoding="utf-8")
@@ -677,12 +572,10 @@ class RuleGeneratorTests(unittest.TestCase):
             for line in source.read_text(encoding="utf-8").splitlines()
             if line and not line.startswith("#")
         }
-        self.assertTrue(set(AI_PRIORITY_DOMAINS).issubset(source_domains))
-
         for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
             path = ROOT / "Rules" / client / "AI" / "ai.list"
             content = outputs[path]
-            for domain in AI_PRIORITY_DOMAINS:
+            for domain in source_domains:
                 with self.subTest(client=client, domain=domain):
                     if client == "QuantumultX":
                         self.assertIn(f"host-suffix, {domain}, proxy", content)
@@ -699,12 +592,11 @@ class RuleGeneratorTests(unittest.TestCase):
             if line and not line.startswith("#")
         )
 
-        self.assertEqual(GOOGLE_AI_DOMAINS, source_domains)
         for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
             google_path = ROOT / "Rules" / client / "Google" / "gemini.list"
             ai_path = ROOT / "Rules" / client / "AI" / "ai.list"
             self.assertIn(google_path, outputs)
-            for domain in GOOGLE_AI_DOMAINS:
+            for domain in source_domains:
                 with self.subTest(client=client, domain=domain):
                     expected = (
                         f"host-suffix, {domain}, proxy"
@@ -716,7 +608,7 @@ class RuleGeneratorTests(unittest.TestCase):
 
         egern_path = ROOT / "Rules" / "Egern" / "Google" / "gemini.yaml"
         self.assertIn(egern_path, outputs)
-        for domain in GOOGLE_AI_DOMAINS:
+        for domain in source_domains:
             with self.subTest(client="Egern", domain=domain):
                 self.assertIn(f'  - "{domain}"', outputs[egern_path])
 
@@ -731,11 +623,6 @@ class RuleGeneratorTests(unittest.TestCase):
             if line and not line.startswith("#")
         )
 
-        self.assertEqual(36, len(PT_DOMAINS))
-        self.assertEqual(tuple(sorted(PT_DOMAINS)), PT_DOMAINS)
-        self.assertEqual(PT_DOMAINS, source_domains)
-        self.assertTrue(PT_EXCLUSIONS.isdisjoint(source_domains))
-
         for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
             path = ROOT / "Rules" / client / "PT" / "Domain.list"
             self.assertIn(path, outputs)
@@ -746,16 +633,13 @@ class RuleGeneratorTests(unittest.TestCase):
             )
             if client == "QuantumultX":
                 expected_lines = tuple(
-                    f"host-suffix, {domain}, proxy" for domain in PT_DOMAINS
+                    f"host-suffix, {domain}, proxy" for domain in source_domains
                 )
             else:
                 expected_lines = tuple(
-                    f"DOMAIN-SUFFIX,{domain}" for domain in PT_DOMAINS
+                    f"DOMAIN-SUFFIX,{domain}" for domain in source_domains
                 )
             self.assertEqual(expected_lines, rule_lines)
-            self.assertFalse(
-                any(excluded in outputs[path] for excluded in PT_EXCLUSIONS)
-            )
 
     def test_shop_outputs_are_generated_for_every_client(self):
         generator = load_generator()
@@ -768,15 +652,22 @@ class RuleGeneratorTests(unittest.TestCase):
             if line and not line.startswith("#")
         }
 
-        self.assertTrue(SHOP_REQUIRED_DOMAINS.issubset(source_domains))
-        self.assertTrue(SHOP_EXCLUSIONS.isdisjoint(source_domains))
-
         for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
             path = ROOT / "Rules" / client / "shop" / "shopping.list"
             self.assertIn(path, outputs)
             content = outputs[path]
-            self.assertTrue(all(domain in content for domain in SHOP_REQUIRED_DOMAINS))
-            self.assertFalse(any(domain in content for domain in SHOP_EXCLUSIONS))
+            self.assertTrue(all(domain in content for domain in source_domains))
+
+    def test_egern_domain_feeds_match_every_domain_source(self):
+        generator = load_generator()
+        outputs = generator.build_outputs(ROOT)
+        for source in sorted((ROOT / "Rules" / "Source").glob("*/*.txt")):
+            with self.subTest(source=source):
+                path = ROOT / "Rules" / "Egern" / source.parent.name / source.with_suffix(".yaml").name
+                self.assertEqual(
+                    {"domain_suffix_set": list(rule_lines(source.read_text(encoding="utf-8")))},
+                    yaml.safe_load(outputs[path]),
+                )
 
     def test_check_mode_detects_a_stale_output(self):
         generator = load_generator()

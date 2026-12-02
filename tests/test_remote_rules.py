@@ -1,5 +1,5 @@
 import importlib.util
-from io import BytesIO
+from io import BytesIO, StringIO
 from pathlib import Path
 import tempfile
 from urllib.error import HTTPError
@@ -18,6 +18,30 @@ class Response(BytesIO):
 
 
 class RemoteRuleChecks(unittest.TestCase):
+    def test_owned_verification_retries_stale_content_and_skips_external_urls(self):
+        body = b'DOMAIN,new.example.com\n'
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / 'Rules' / 'sample.list'
+            path.parent.mkdir()
+            path.write_bytes(body)
+            url = checker.OWNED_RULES_URL + 'Rules/sample.list'
+            responses = [Response(b'DOMAIN,old.example.com\n'), Response(body)]
+            with patch.object(checker, 'urlopen', side_effect=responses) as request, \
+                 patch.object(checker, 'sleep') as sleep, patch('sys.stdout', new_callable=StringIO):
+                urls = [url, 'https://example.com/third-party.list']
+                self.assertEqual(0, checker.verify_owned_rules(urls, root, attempts=2))
+            self.assertEqual([url, url], [call.args[0].full_url for call in request.call_args_list])
+            sleep.assert_called_once()
+
+    def test_owned_verification_fails_if_public_content_never_matches(self):
+        path = next((ROOT / 'Rules').glob('Loon/SKK/*.list'))
+        url = checker.OWNED_RULES_URL + path.relative_to(ROOT).as_posix()
+        with patch.object(checker, 'urlopen', return_value=Response(b'DOMAIN,old.example.com\n')), \
+             patch('sys.stdout', new_callable=StringIO) as output:
+            self.assertEqual(1, checker.verify_owned_rules([url], ROOT, attempts=1))
+        self.assertIn('published content differs', output.getvalue())
+
     def test_http_404_fails_even_when_a_local_resource_exists(self):
         path = next((ROOT / 'Rules').glob('Loon/SKK/*.list'))
         url = 'https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/' + str(path.relative_to(ROOT))

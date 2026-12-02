@@ -10,14 +10,17 @@ permissions:
   contents: write
 
 concurrency:
-  group: update-skk-rules
-  cancel-in-progress: false
+  group: publish-rules-${{ github.ref }}
+  queue: max
 
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.x"
@@ -25,12 +28,9 @@ jobs:
         run: |
           python3 tools/update_skk_rules.py
           python3 tools/update_egern_rules.py
-      - name: Run tests
-        run: |
-          python3 -m pip install -r requirements-test.txt
-          python3 tools/check_public_privacy.py --check-identity
-          python3 -m unittest discover -s tests -v
-      - name: Commit changed public rule files
+      - name: Install test dependencies
+        run: python3 -m pip install -r requirements-test.txt
+      - name: Stage and validate generated changes
         run: |
           git add -- \
             Rules/QuantumultX/SKK/CDN.list \
@@ -38,6 +38,11 @@ jobs:
             Rules/Loon/SKK/CDN.list \
             Rules/Loon/SKK/Download.list \
             Rules/Egern
+          git diff --cached --check
+          python3 tools/check_public_privacy.py --staged
+          python3 -m unittest discover -s tests -v
+      - name: Commit changed public rule files
+        run: |
           if git diff --cached --quiet; then
             echo "SKK rules are already current."
             exit 0
@@ -45,4 +50,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update native SKK client rules"
+          python3 tools/check_public_privacy.py --check-identity
           git push
+      - name: Verify published rule subscriptions
+        run: python3 tools/check_remote_rules.py --verify-owned

@@ -93,9 +93,17 @@ python3 tools/sanitize_tool_configs.py \
 
 ## 自动化维护
 
-GitHub Actions 会在推送和定时任务中生成规则、检查远程资源、验证配置结构，并在生成内容变化时提交公开规则。完整测试位于 `tests/`；本地运行：
+可直接在 GitHub 网页编辑 `main` 上的 `Rules/Source/` 源文件并提交。不要手动编辑客户端生成文件；例如新加坡分流应改 `Rules/Source/allenrules/sg.list`。`Sync generated rules` 会自动验证并发布 Mihomo、Surge、Quantumult X、Loon 和 Egern 的对应规则，再核对启用的自有订阅地址与发布内容是否一致。
+
+- 自定义直连、五个地区以及域名类规则覆盖五类客户端；UU 进程规则只生成给已订阅它的 Surge 和 Loon。`Personal/Domain.txt` 仍仅保留公开兼容占位，私有域名不要提交。
+- `Update SKK rules` 定时更新第三方派生规则；直接引用第三方的规则由上游维护。`Rules/Apple/PrivateRelay.list` 是直接订阅的独立规则，不经过转换。
+- 规则订阅地址不变，不必重新导入配置。Actions 成功后，客户端按各自的刷新周期拉取，也可手动更新远程规则。若动作失败，查看失败步骤；修正源文件后重新提交，或从 Actions 手动运行 `Sync generated rules`。同步也会每天补跑一次。
+
+本地可运行：
 
 ```bash
+python3 tools/generate_rules.py
+python3 tools/generate_rules.py --check
 python3 -m unittest discover -s tests -v
 ```
 

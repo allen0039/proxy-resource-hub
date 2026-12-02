@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -31,6 +32,11 @@ PROCESS_RULESET_SPECS = (
     ("uuyuancheng", "Custom", ("Surge", "Loon")),
 )
 CUSTOM_TYPES = {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD"}
+EGERN_CUSTOM_FIELDS = {
+    "DOMAIN": "domain_set",
+    "DOMAIN-SUFFIX": "domain_suffix_set",
+    "DOMAIN-KEYWORD": "domain_keyword_set",
+}
 PROCESS_RULE_TYPE = "PROCESS-NAME"
 HOST_LABEL_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\Z")
 KEYWORD_RE = re.compile(r"[a-z0-9][a-z0-9.-]*\Z")
@@ -162,6 +168,21 @@ def render_egern(lines: list[str], source_label: str) -> str:
     return "\n".join(output).rstrip() + "\n"
 
 
+def render_egern_custom_rules(
+    rules: list[tuple[str, str, str]], source_label: str
+) -> str:
+    output = [
+        f"# Generated from {source_label} by tools/generate_rules.py. Do not edit.",
+        "",
+    ]
+    for rule_type, field in EGERN_CUSTOM_FIELDS.items():
+        values = [value for kind, value, _ in rules if kind == rule_type]
+        if values:
+            output.append(f"{field}:")
+            output.extend(f"  - {json.dumps(value)}" for value in values)
+    return "\n".join(output).rstrip() + "\n"
+
+
 def render_custom_rules(
     rules: list[tuple[str, str, str]], style: str, source_label: str
 ) -> str:
@@ -205,10 +226,9 @@ def build_outputs(root: Path) -> dict[Path, str]:
         outputs[
             root / "Rules" / "QuantumultX" / directory / f"{name}.list"
         ] = render(lines, "quantumultx", source_label)
-        if directory == "Google" and name == "gemini":
-            outputs[root / "Rules" / "Egern" / directory / f"{name}.yaml"] = (
-                render_egern(lines, source_label)
-            )
+        outputs[root / "Rules" / "Egern" / directory / f"{name}.yaml"] = (
+            render_egern(lines, source_label)
+        )
         if compatibility_directory:
             outputs[
                 root / "Rules" / compatibility_directory / f"{name}.list"
@@ -222,12 +242,16 @@ def build_outputs(root: Path) -> dict[Path, str]:
         "QuantumultX": "quantumultx",
         "Loon": "classical",
     }
-    for client, style in client_styles.items():
-        for _, policy, directory, slug in CUSTOM_SOURCE_SPECS:
-            source, rules = custom_sources[policy]
+    for _, policy, directory, slug in CUSTOM_SOURCE_SPECS:
+        source, rules = custom_sources[policy]
+        source_label = source.relative_to(root).as_posix()
+        for client, style in client_styles.items():
             outputs[root / "Rules" / client / directory / f"{slug}.list"] = (
-                render_custom_rules(rules, style, source.relative_to(root).as_posix())
+                render_custom_rules(rules, style, source_label)
             )
+        outputs[root / "Rules" / "Egern" / directory / f"{slug}.yaml"] = (
+            render_egern_custom_rules(rules, source_label)
+        )
     for name, directory, clients in PROCESS_RULESET_SPECS:
         source = source_root / f"{name}.list"
         rendered = render_process_rules(
