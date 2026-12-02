@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/speedtest.conf
-# Rule count: 3518
+# Rule count: 3521
 
 domain_set:
   - "7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
@@ -2202,6 +2202,7 @@ domain_set:
   - "ab-jlh-ookla01.air-band.net"
   - "ab-thn-ookla01.air-band.net"
   - "alln-ks-st.highlinefast.com"
+  - "ams.speedtest.flavius.cloud"
   - "awaelisp.premiumtechiot.com"
   - "ber.wsqm.telekom-dienste.de"
   - "ca00svp-speed11.svc.tds.net"
@@ -2489,6 +2490,7 @@ domain_set:
   - "speedtest.la2.gigabitnow.com"
   - "speedtest.lax.hivelocity.net"
   - "speedtest.ld7.fdcservers.net"
+  - "speedtest.lilypawdigital.net"
   - "speedtest.mad.fdcservers.net"
   - "speedtest.mia.fdcservers.net"
   - "speedtest.newberlinfiber.net"
@@ -3065,6 +3067,7 @@ domain_set:
   - "ooklaspeedtest.wilcowireless.com"
   - "pri-r450-speedtest.metrocomm.com"
   - "puteaux3.d2m.c2d.liveservices.fr"
+  - "qoeookla-albq-01.sys.comcast.net"
   - "qoeookla-mimi-01.sys.comcast.net"
   - "qoeookla-ncst-01.sys.comcast.net"
   - "qoeookla-rmnd-01.sys.comcast.net"

@@ -3,7 +3,7 @@
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/cdn.conf
 # Source: https://ruleset.skk.moe/List/non_ip/cdn.conf
-# Rule count: 4782
+# Rule count: 4784
 
 domain_set:
   - "7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
@@ -1042,6 +1042,7 @@ domain_set:
   - "f.convertkit.com"
   - "fast.appcues.com"
   - "fdn.gsmarena.com"
+  - "file-paa.zoom.us"
   - "files.stripe.com"
   - "files.svc.ui.com"
   - "fino.svc.litv.tv"
@@ -1076,6 +1077,7 @@ domain_set:
   - "images2.vudu.com"
   - "img.adspower.net"
   - "img.badgesize.io"
+  - "img.cf.47news.jp"
   - "img.connatix.com"
   - "img.highporn.net"
   - "img.informer.com"

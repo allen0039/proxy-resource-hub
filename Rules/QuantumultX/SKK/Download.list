@@ -3,9 +3,9 @@
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/download.conf
 # Source: https://ruleset.skk.moe/List/non_ip/download.conf
-# Upstream Last Updated: 2026-12-01T08:33:55.846Z (domainset)
+# Upstream Last Updated: 2026-12-01T14:04:21.547Z (domainset)
 # Upstream Last Updated: 2026-11-30T09:44:05.915Z (non_ip)
-# Rule count: 1980
+# Rule count: 1981
 
 host, 7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe, proxy
 host-suffix, gcr.io, proxy
@@ -371,6 +371,7 @@ host, dl.circleci.com, proxy
 host, dl.l.google.com, proxy
 host, dl.snipaste.com, proxy
 host, dl.vanadium.app, proxy
+host, download.cue.im, proxy
 host, dw.uptodown.net, proxy
 host-suffix, dyn.riotcdn.net, proxy
 host-suffix, edge.kernel.org, proxy

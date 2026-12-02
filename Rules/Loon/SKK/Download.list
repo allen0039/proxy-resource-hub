@@ -3,9 +3,9 @@
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/download.conf
 # Source: https://ruleset.skk.moe/List/non_ip/download.conf
-# Upstream Last Updated: 2026-12-01T08:33:55.846Z (domainset)
+# Upstream Last Updated: 2026-12-01T14:04:21.547Z (domainset)
 # Upstream Last Updated: 2026-11-30T09:44:05.915Z (non_ip)
-# Rule count: 1980
+# Rule count: 1981
 
 DOMAIN,7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe
 DOMAIN-SUFFIX,gcr.io
@@ -371,6 +371,7 @@ DOMAIN,dl.circleci.com
 DOMAIN,dl.l.google.com
 DOMAIN,dl.snipaste.com
 DOMAIN,dl.vanadium.app
+DOMAIN,download.cue.im
 DOMAIN,dw.uptodown.net
 DOMAIN-SUFFIX,dyn.riotcdn.net
 DOMAIN-SUFFIX,edge.kernel.org
