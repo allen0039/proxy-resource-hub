@@ -3,6 +3,7 @@
 domain_suffix_set:
   - "jdbstatic.com"
   - "ipify.org"
+  - "avfan.com"
 domain_keyword_set:
   - "javdb"
   - "javlibrary"
