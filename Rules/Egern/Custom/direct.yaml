@@ -2,6 +2,7 @@
 
 domain_set:
   - "qbittorrent-nox"
+  - "steampipe.akamaized.net"
 domain_suffix_set:
   - "synology.cn"
   - "ui.com"
@@ -19,6 +20,7 @@ domain_suffix_set:
   - "ucweb.com"
   - "amemv.com"
   - "v4.plex.tv"
+  - "steamcontent.com"
 domain_keyword_set:
   - "volcengine"
   - "boke"

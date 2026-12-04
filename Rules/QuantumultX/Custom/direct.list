@@ -20,3 +20,5 @@ host-suffix, sdkapp.uve.weibo.com, proxy
 host-suffix, ucweb.com, proxy
 host-suffix, amemv.com, proxy
 host-suffix, v4.plex.tv, proxy
+host-suffix, steamcontent.com, proxy
+host, steampipe.akamaized.net, proxy

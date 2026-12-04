@@ -25,3 +25,7 @@ DOMAIN-SUFFIX,amemv.com
 
 # 媒体服务
 DOMAIN-SUFFIX,v4.plex.tv
+
+# Steam 游戏下载
+DOMAIN-SUFFIX,steamcontent.com
+DOMAIN,steampipe.akamaized.net
