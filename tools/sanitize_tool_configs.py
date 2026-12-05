@@ -23,9 +23,9 @@ OUTPUT_NAMES = {
     "Surge-iPhone-no-tailscale.conf": "surge_iphone_allen_no-tailscale.conf",
 }
 CONFIG_NAMES = set(OUTPUT_NAMES.values())
-DEFAULT_SUBSCRIPTION_NAME = "拼好鸡"
 SUBSCRIPTION_URL_PLACEHOLDER = "获取到的订阅链接"
-SUBSCRIPTION_NAMES = ("拼好鸡", "机场", "自建", "备用", "优选")
+SUBSCRIPTION_NAMES = ("订阅一", "订阅二", "订阅三", "订阅四")
+DEFAULT_SUBSCRIPTION_NAME = SUBSCRIPTION_NAMES[0]
 
 URL_RE = re.compile(r"https?://[^,\s\"']+")
 POLICY_PATH_RE = re.compile(r"(policy-path\s*=\s*)([^,\s]+)")
@@ -127,7 +127,7 @@ def example_url(
 def subscription_name(index: int) -> str:
     if index <= len(SUBSCRIPTION_NAMES):
         return SUBSCRIPTION_NAMES[index - 1]
-    return f"备用订阅_{index}"
+    return f"订阅{index}"
 
 
 def subscription_url_placeholder(
@@ -154,6 +154,35 @@ def _replace_first_url(line: str, replacement: str) -> str:
     if not URL_RE.search(line):
         raise SanitizationError("subscription entry has no recognizable URL")
     return URL_RE.sub(replacement, line, count=1)
+
+
+def _set_subscription_enabled(line: str, index: int) -> str:
+    enabled = "true" if index == 1 else "false"
+    line = re.sub(r"^\s*(?:(?:#|;|//)\s*)?", "", line)
+    line, count = re.subn(
+        r"(,\s*)enabled\s*=\s*[^,]+", rf"\g<1>enabled={enabled}", line, flags=re.I
+    )
+    return line if count else f"{line}, enabled={enabled}"
+
+
+def _public_subscription_comment(line: str) -> str:
+    return re.sub(r"当前启用[^。；]*", "默认只启用订阅一", line)
+
+
+def _replace_ini_policy_members(line: str, subscriptions: dict[str, str]) -> str:
+    members = line.split(",")
+    output: list[str] = []
+    seen: set[str] = set()
+    for member in members:
+        name = member.strip()
+        if name in subscriptions:
+            renamed = subscriptions[name]
+            if renamed in seen:
+                continue
+            member = member.replace(name, renamed, 1)
+            seen.add(renamed)
+        output.append(member)
+    return ",".join(output)
 
 
 def _append_placeholder_once(
@@ -194,7 +223,8 @@ def sanitize_surge(text: str, slug: str) -> str:
     lines = normalize_text(_sanitize_commented_credentials(text)).splitlines()
     output: list[str] = []
     current = ""
-    subscription_index = 0
+    subscriptions: set[str] = set()
+    group_references: list[int] = []
     mitm_marker = False
     proxy_marker = False
     secret_keys = {
@@ -213,24 +243,16 @@ def sanitize_surge(text: str, slug: str) -> str:
             continue
 
         if POLICY_PATH_RE.search(line):
-            subscription_index += 1
+            entry = re.match(r"^\s*[#;]?\s*([^=]+?)\s*(=\s*\w[\w-]*\s*,.*)$", line)
+            if entry is None or entry[1] in subscriptions:
+                raise SanitizationError(f"{slug}: unrecognized or duplicate subscription group")
+            subscription_index = len(subscriptions) + 1
+            old_name, settings = entry.groups()
+            subscriptions.add(old_name)
             replacement = subscription_url_placeholder(slug, subscription_index)
-            line = re.sub(
-                r"^(\s*#?\s*)[^=]+(?=\s*=\s*select\s*,.*policy-path\s*=)",
-                lambda match: match.group(1)
-                + subscription_name(subscription_index)
-                + " ",
-                line,
-                count=1,
-            )
-            line, count = POLICY_PATH_RE.subn(
-                lambda match: match.group(1) + replacement,
-                line,
-                count=1,
-            )
-            if count != 1:
-                raise SanitizationError(f"{slug}: unrecognized policy-path")
-
+            settings = POLICY_PATH_RE.sub(lambda match: match[1] + replacement, settings, count=1)
+            comment = "" if subscription_index == 1 else "# "
+            line = f"{comment}{subscription_name(subscription_index)} {settings}"
         key = _key(line)
         if current == "mitm" and key in {"ca-passphrase", "ca-p12"}:
             mitm_marker = _append_placeholder_once(
@@ -251,10 +273,29 @@ def sanitize_surge(text: str, slug: str) -> str:
         if key in secret_keys:
             output.append(line.split("=", 1)[0].rstrip() + " = CHANGE_ME")
             continue
+        if current in {"proxy group", "rule"} and not POLICY_PATH_RE.search(line):
+            group_references.append(len(output))
         output.append(line)
 
-    if subscription_index == 0:
+    if not subscriptions:
         raise SanitizationError(f"{slug}: no policy-path subscriptions found")
+    public_groups = {
+        name: DEFAULT_SUBSCRIPTION_NAME for name in subscriptions
+    }
+    def rename_included_groups(match: re.Match[str]) -> str:
+        groups = [part.strip() for part in (match[1] or match[2]).split(",")]
+        if not subscriptions.intersection(groups):
+            return match[0]
+        renamed = dict.fromkeys(public_groups.get(group, group) for group in groups)
+        return 'include-other-group="' + ",".join(renamed) + '"'
+
+    for index in group_references:
+        line = re.sub(
+            r'include-other-group\s*=\s*(?:"([^"]+)"|([^,\s]+))',
+            rename_included_groups,
+            output[index],
+        )
+        output[index] = _replace_ini_policy_members(line, public_groups)
     return _drop_nonpublic_ip_routing_rules("\n".join(output))
 
 
@@ -292,12 +333,13 @@ def sanitize_quantumultx(text: str) -> str:
                     sanitized,
                     count=1,
                 )
-                output.append(sanitized)
+                output.append(_set_subscription_enabled(sanitized, subscription_index))
                 continue
             if content:
                 raise SanitizationError(
                     "quantumultx: active remote subscription has no URL"
                 )
+            line = _public_subscription_comment(line)
         if current == "server_local" and line.strip():
             node_marker = _append_placeholder_once(
                 output,
@@ -329,6 +371,8 @@ def sanitize_loon(text: str) -> str:
     output: list[str] = []
     current = ""
     subscription_index = 0
+    subscriptions: set[str] = set()
+    policy_groups: list[int] = []
     node_marker = False
     mitm_marker = False
 
@@ -347,15 +391,20 @@ def sanitize_loon(text: str) -> str:
                     subscription_url_placeholder("loon", subscription_index),
                 )
                 prefix, value = sanitized.split("=", 1)
-                leading = prefix[: len(prefix) - len(prefix.lstrip())]
+                public_name = subscription_name(subscription_index)
+                subscriptions.add(prefix.lstrip(" #;/").strip())
                 output.append(
-                    f"{leading}{subscription_name(subscription_index)} = {value.lstrip()}"
+                    _set_subscription_enabled(
+                        f"{public_name} = {value.lstrip()}",
+                        subscription_index,
+                    )
                 )
                 continue
             if content:
                 raise SanitizationError(
                     "loon: active remote subscription has no URL"
                 )
+            line = _public_subscription_comment(line)
         if current == "proxy" and line.strip():
             node_marker = _append_placeholder_once(
                 output,
@@ -380,69 +429,62 @@ def sanitize_loon(text: str) -> str:
                 line = re.sub(r"(?i)enabled\s*=\s*(?:true|false)", "enabled=false", line)
             else:
                 line = line.rstrip() + ", enabled=false"
+        if current == "proxy group" and content:
+            policy_groups.append(len(output))
         output.append(line)
 
     if subscription_index == 0:
         raise SanitizationError("loon: no remote subscriptions found")
+    public_groups = {name: DEFAULT_SUBSCRIPTION_NAME for name in subscriptions}
+    for index in policy_groups:
+        output[index] = _replace_ini_policy_members(output[index], public_groups)
     return _drop_nonpublic_ip_routing_rules("\n".join(output))
 
 
-def _provider_names(text: str) -> list[str]:
-    try:
-        parsed = yaml.safe_load(text)
-    except yaml.YAMLError as error:
-        raise SanitizationError("mihomo: source YAML cannot be parsed") from error
-    if not isinstance(parsed, dict):
-        raise SanitizationError("mihomo: source YAML root is not a mapping")
-    providers = parsed.get("proxy-providers")
-    if not isinstance(providers, dict) or not providers:
-        raise SanitizationError("mihomo: proxy-providers mapping is missing")
-    return list(providers)
-
-
-def _rename_provider_tokens(text: str, names: list[str]) -> str:
-    for index, old_name in enumerate(names, 1):
-        new_name = subscription_name(index)
-        token = re.compile(
-            rf"(?<![\w\u4e00-\u9fff]){re.escape(str(old_name))}"
-            rf"(?![\w\u4e00-\u9fff])"
-        )
-        text = token.sub(new_name, text)
-    return text
-
-
-def _replace_mihomo_provider_urls(text: str) -> str:
+def _disable_mihomo_secondary_providers(text: str) -> str:
     lines = text.splitlines()
     output: list[str] = []
     in_providers = False
-    provider_index = 0
-    commented_provider_index = 1
+    subscription_index = 0
+    disabled_block = False
+
+    def add_missing_slots() -> None:
+        insertion = len(output)
+        while insertion and (not output[insertion - 1] or output[insertion - 1].startswith("## ")):
+            insertion -= 1
+        slots: list[str] = []
+        for index in range(subscription_index + 1, len(SUBSCRIPTION_NAMES) + 1):
+            slots.extend((
+                f"#  {subscription_name(index)}:",
+                f'#    url: "{SUBSCRIPTION_URL_PLACEHOLDER}"',
+                "#    type: http",
+                "#    interval: 21600",
+                "#    proxy: DIRECT",
+            ))
+        output[insertion:insertion] = slots
 
     for line in lines:
         if line and not line.startswith((" ", "\t", "#")):
+            if in_providers:
+                add_missing_slots()
             in_providers = line.strip() == "proxy-providers:"
-        if in_providers and re.match(
-            r"^  (?:拼好鸡|机场|自建|备用|优选|备用订阅_\d+):\s*$", line
-        ):
-            provider_index += 1
-        elif in_providers and re.match(r"^#  [^\s:][^:]*:\s*$", line):
-            commented_provider_index += 1
-            line = f"#  {subscription_name(commented_provider_index)}:"
-        if in_providers and re.match(r"^    url:\s*", line):
-            if provider_index == 0:
-                raise SanitizationError("mihomo: provider URL precedes provider name")
-            line = (
-                "    url: \""
-                + subscription_url_placeholder("mihomo", provider_index, "yaml")
-                + "\""
-            )
-        elif in_providers and re.match(r"^#    url:\s*", line):
-            line = (
-                "#    url: \""
-                + SUBSCRIPTION_URL_PLACEHOLDER
-                + "\""
-            )
+        if in_providers:
+            if re.match(r"^# {2}[^\s:].*:", line):
+                continue
+            if match := re.match(r"^ {2}[^\s:][^:]*:\s*(.*)$", line):
+                subscription_index += 1
+                disabled_block = subscription_index != 1
+                prefix = "#" if disabled_block else ""
+                line = f"{prefix}  {subscription_name(subscription_index)}:"
+                if match[1]:
+                    line += " " + match[1]
+            elif line.startswith("#    "):
+                continue
+            elif disabled_block and line.startswith("    "):
+                line = "#" + line
         output.append(line)
+    if in_providers:
+        add_missing_slots()
     return "\n".join(output)
 
 
@@ -474,6 +516,10 @@ def _sanitize_mihomo_proxy_scalars(text: str) -> str:
         raise SanitizationError("mihomo: source YAML cannot be parsed") from None
     if not isinstance(document, yaml.MappingNode):
         raise SanitizationError("mihomo: source YAML root is not a mapping")
+    providers = next((value for key, value in document.value if key.value == "proxy-providers"), None)
+    if not isinstance(providers, yaml.MappingNode) or not providers.value:
+        raise SanitizationError("mihomo: proxy-providers mapping is missing")
+    provider_names = {key.value for key, _ in providers.value}
     edits: dict[tuple[int, int], str] = {}
     active: set[int] = set()
 
@@ -522,6 +568,16 @@ def _sanitize_mihomo_proxy_scalars(text: str) -> str:
                 if not isinstance(group, yaml.MappingNode):
                     continue
                 fields = {field.value: nested for field, nested in group.value}
+                uses = fields.get("use")
+                if isinstance(uses, yaml.SequenceNode) and uses.value:
+                    if any(item.value not in provider_names for item in uses.value):
+                        raise SanitizationError("mihomo: group provider reference is missing")
+                    if uses.flow_style:
+                        replace(uses, f"[{DEFAULT_SUBSCRIPTION_NAME}]")
+                    else:
+                        edits[(uses.start_mark.index, uses.value[-1].end_mark.index)] = (
+                            f"- {DEFAULT_SUBSCRIPTION_NAME}"
+                        )
                 include_all = fields.get("include-all")
                 if include_all is not None and include_all.value == "true" and "empty-fallback" not in fields:
                     if group.flow_style:
@@ -542,10 +598,16 @@ def _sanitize_mihomo_proxy_scalars(text: str) -> str:
 
 def sanitize_mihomo(text: str) -> str:
     normalized = normalize_text(_sanitize_commented_credentials(text))
-    names = _provider_names(normalized)
-    sanitized = _rename_provider_tokens(normalized, names)
-    sanitized = _sanitize_mihomo_proxy_scalars(sanitized)
-    sanitized = _replace_mihomo_provider_urls(sanitized)
+    sanitized = _sanitize_mihomo_proxy_scalars(normalized)
+    document = yaml.compose(sanitized)
+    key, providers = next((key, value) for key, value in document.value if key.value == "proxy-providers")
+    if providers.flow_style or providers.start_mark.column != 2:
+        block = yaml.safe_dump(
+            {"proxy-providers": yaml.safe_load(sanitized)["proxy-providers"]},
+            allow_unicode=True, sort_keys=False,
+        ).rstrip() + "\n"
+        sanitized = sanitized[:key.start_mark.index] + block + sanitized[providers.end_mark.index:]
+    sanitized = _disable_mihomo_secondary_providers(sanitized)
     # Hostnames can identify a private device; keep the public template generic.
     sanitized = re.sub(r"(?m)^(\s*hostname:\s*).*$", r"\1mihomo-device", sanitized)
     return _drop_nonpublic_ip_routing_rules(sanitized)
@@ -632,16 +694,31 @@ def sanitize_egern(text: str) -> str:
     parsed = rename_references(parsed)
     if not isinstance(parsed, dict):
         raise SanitizationError("egern: sanitized YAML root is not a mapping")
+    parsed["default_subscription_group"] = DEFAULT_SUBSCRIPTION_NAME
+    disabled_names = set(renamed.values()) - {DEFAULT_SUBSCRIPTION_NAME}
     for group in parsed["policy_groups"]:
         payload = next(iter(group.values()))
         if isinstance(payload, dict):
-            for url_key in ("urls", "urls_disabled"):
-                if url_key not in payload:
-                    continue
-                urls = payload[url_key]
-                if not isinstance(urls, list) or not urls:
-                    raise SanitizationError("egern: subscription URL list is invalid")
-                payload[url_key] = [SUBSCRIPTION_URL_PLACEHOLDER for _ in urls]
+            url_keys = {"urls", "urls_disabled"}
+            if url_keys.intersection(payload):
+                public_url_key = "urls" if payload["name"] == DEFAULT_SUBSCRIPTION_NAME else "urls_disabled"
+                ordered = {}
+                for key, value in payload.items():
+                    if key in url_keys:
+                        if not isinstance(value, list) or not value:
+                            raise SanitizationError("egern: subscription URL list is invalid")
+                        ordered.setdefault(public_url_key, []).extend(
+                            SUBSCRIPTION_URL_PLACEHOLDER for _ in value
+                        )
+                    else:
+                        ordered[key] = value
+                payload.clear()
+                payload.update(ordered)
+            policies = payload.get("policies")
+            if isinstance(policies, list) and disabled_names.intersection(policies):
+                payload["policies"] = [
+                    policy for policy in policies if policy not in disabled_names
+                ] or [DEFAULT_SUBSCRIPTION_NAME]
 
     header = "# Allen 维护 - Egern 配置\n"
     if parsed.get("include_apns") is False:
@@ -807,11 +884,8 @@ def _validate_mihomo(filename: str, text: str) -> None:
     if not isinstance(rule_providers, dict):
         raise SanitizationError(f"{filename}: rule-providers mapping is missing")
 
-    expected_provider_names = {
-        subscription_name(index) for index in range(1, len(providers) + 1)
-    }
-    if set(providers) != expected_provider_names:
-        raise SanitizationError(f"{filename}: provider names are not generic")
+    if set(providers) != {DEFAULT_SUBSCRIPTION_NAME}:
+        raise SanitizationError(f"{filename}: only the first provider may be active")
     for provider in providers.values():
         if not isinstance(provider, dict):
             raise SanitizationError(f"{filename}: provider entry is not a mapping")
@@ -954,15 +1028,18 @@ def _validate_egern(filename: str, text: str) -> None:
             raise SanitizationError(f"{filename}: policy group name is missing")
         group_names.append(name)
 
-        if "urls" in payload:
-            urls = payload["urls"]
+        for url_key in ("urls", "urls_disabled"):
+            if url_key not in payload:
+                continue
+            urls = payload[url_key]
             if not isinstance(urls, list) or not urls:
                 raise SanitizationError(f"{filename}: subscription URL list is empty")
             if not all(_is_subscription_placeholder(str(url)) for url in urls):
                 raise SanitizationError(
                     f"{filename}: non-placeholder subscription URL remains"
                 )
-            subscription_names.append(name)
+            if url_key == "urls":
+                subscription_names.append(name)
         policies = payload.get("policies", [])
         if not isinstance(policies, list):
             raise SanitizationError(f"{filename}: policy references are invalid")
@@ -970,12 +1047,8 @@ def _validate_egern(filename: str, text: str) -> None:
 
     if len(group_names) != len(set(group_names)):
         raise SanitizationError(f"{filename}: duplicate policy group name remains")
-    expected_subscription_names = [
-        subscription_name(index)
-        for index in range(1, len(subscription_names) + 1)
-    ]
-    if subscription_names != expected_subscription_names:
-        raise SanitizationError(f"{filename}: subscription group names are not generic")
+    if subscription_names != [DEFAULT_SUBSCRIPTION_NAME]:
+        raise SanitizationError(f"{filename}: only the first subscription may be active")
 
     allowed_policies = set(group_names) | {"DIRECT", "REJECT"}
     if not set(policy_references) <= allowed_policies:

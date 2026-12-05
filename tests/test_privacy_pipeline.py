@@ -42,7 +42,7 @@ rule-providers: {{}}
         self.assertEqual("example.com", parsed["proxies"][0]["server"])
         self.assertEqual({}, parsed["proxies"][0]["ws-opts"]["headers"])
         self.assertEqual("CHANGE_ME", parsed["proxies"][0]["reality-opts"]["private-key"])
-        self.assertEqual("获取到的订阅链接", parsed["proxy-providers"]["拼好鸡"]["url"])
+        self.assertEqual("获取到的订阅链接", parsed["proxy-providers"]["订阅一"]["url"])
         self.assertNotIn("FAKE_PASSWORD", output)
 
     def test_validator_independently_rejects_inline_credentials(self):

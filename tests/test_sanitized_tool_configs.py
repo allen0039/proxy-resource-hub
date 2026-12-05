@@ -247,7 +247,7 @@ ca-p12 = FAKE_P12_BASE64
         self.assertNotIn("FAKE_PASSWORD", result)
         self.assertNotIn("FAKE_P12_BASE64", result)
         self.assertIn("policy-path=获取到的订阅链接", result)
-        self.assertIn("拼好鸡 = select", result)
+        self.assertIn("订阅一 = select", result)
         self.assertIn(PUBLIC_RULE_URL, result)
         self.assertIn("https://public.example/icon.png", result)
         self.assertIn("请在本机配置并信任 MitM 证书与口令", result)
@@ -260,8 +260,9 @@ loglevel = notify
 
 [Proxy Group]
 # 订阅使用说明：policy-path 是订阅地址，只替换等号后的 URL。
-Primary = select, policy-path={PRIVATE_URL}, DIRECT
-# Backup = select, policy-path=https://private.invalid/backup, DIRECT
+# Primary = select, policy-path={PRIVATE_URL}, DIRECT
+Backup = select, policy-path=https://private.invalid/backup, DIRECT
+Proxy = select, include-other-group="Primary,Backup"
 
 [Rule]
 FINAL,Primary
@@ -274,8 +275,10 @@ hostname = example.org
 
         self.assertIn("policy-path 是订阅地址", result)
         self.assertEqual(2, result.count("policy-path=获取到的订阅链接"))
-        self.assertIn("拼好鸡 = select", result)
-        self.assertIn("# 机场 = select", result)
+        self.assertIn("\n订阅一 = select", result)
+        self.assertIn("\n# 订阅二 = select", result)
+        self.assertIn('include-other-group="订阅一"', result)
+        self.assertIn("FINAL,订阅一", result)
         self.assertNotIn("private.invalid", result)
         sanitizer.validate_client_structure("surge_mac_allen.conf", result)
 
@@ -345,8 +348,8 @@ FINAL,Main
 static=Main, proxy, direct
 
 [server_remote]
-{PRIVATE_URL}, tag=One, enabled=true, resource-parser=https://public.example/parser.js
-https://private.invalid/two, tag=Two, enabled=false
+{PRIVATE_URL}, tag=One, enabled=false, resource-parser=https://public.example/parser.js
+https://private.invalid/two, tag=Two, enabled=true
 ;https://private.invalid/commented, tag=Backup, enabled=false
 
 [server_local]
@@ -372,8 +375,8 @@ p12 = FAKE_P12_BASE64
         self.assertNotIn("FAKE-COMMENTED-UUID", result)
         self.assertNotIn("FAKE_P12_BASE64", result)
         self.assertEqual(3, result.count("获取到的订阅链接"))
-        self.assertIn("tag=拼好鸡", result)
-        self.assertIn("tag=机场", result)
+        self.assertIn("tag=订阅一, enabled=true", result)
+        self.assertIn("tag=订阅二, enabled=false", result)
         self.assertIn("请在本机配置代理节点", result)
         self.assertIn(PUBLIC_RULE_URL, result)
         self.assertIn("https://public.example/parser.js", result)
@@ -401,8 +404,8 @@ p12 = FAKE_P12_BASE64
 Local = Shadowsocks, private.invalid, 443, encrypt-method=aes-128-gcm, password=FAKE_PASSWORD
 
 [Remote Proxy]
-One = {PRIVATE_URL}, enabled=true, img-url=https://public.example/icon.png
-Two = https://private.invalid/two, enabled=false
+One = {PRIVATE_URL}, enabled=false, img-url=https://public.example/icon.png
+Two = https://private.invalid/two, enabled=true
 # Backup = https://private.invalid/commented, enabled=false
 
 [Proxy Group]
@@ -428,8 +431,9 @@ ca-passphrase = FAKE_PASSWORD
         self.assertNotIn("FAKE_PASSWORD", result)
         self.assertNotIn("FAKE_P12_BASE64", result)
         self.assertEqual(3, result.count("获取到的订阅链接"))
-        self.assertIn("拼好鸡 = 获取到的订阅链接", result)
-        self.assertIn("机场 = 获取到的订阅链接", result)
+        self.assertIn("订阅一 = 获取到的订阅链接, enabled=true", result)
+        self.assertIn("订阅二 = 获取到的订阅链接, enabled=false", result)
+        self.assertIn("Proxy = select, 订阅一, DIRECT", result)
         self.assertIn("请在本机配置代理节点", result)
         self.assertIn(PUBLIC_RULE_URL, result)
         self.assertIn("https://public.example/icon.png", result)
@@ -446,6 +450,7 @@ ca-passphrase = FAKE_PASSWORD
       enable: true
       url: https://public.example/generate_204
       interval: 300
+  Secondary: {{url: 'https://private.invalid/secondary', type: http}}
 proxies:
   - name: LocalNode
     type: vless
@@ -456,7 +461,7 @@ secret: FAKE_SECRET
 proxy-groups:
   - name: Proxy
     type: select
-    use: [PersonalName]
+    use: [PersonalName, Secondary]
     proxies: [LocalNode]
 rules:
   - RULE-SET,direct-ai,DIRECT
@@ -477,8 +482,9 @@ rule-providers:
         self.assertNotIn("FAKE-UUID", result)
         self.assertNotIn("FAKE_SECRET", result)
         self.assertNotIn("PersonalName", result)
-        self.assertIn("拼好鸡", parsed["proxy-providers"])
-        self.assertEqual(["拼好鸡"], parsed["proxy-groups"][0]["use"])
+        self.assertEqual(["订阅一"], list(parsed["proxy-providers"]))
+        self.assertEqual(["订阅一"], parsed["proxy-groups"][0]["use"])
+        self.assertIn('#  订阅二: {url: "获取到的订阅链接", type: http}', result)
         self.assertEqual("CHANGE_ME", parsed["secret"])
         self.assertEqual("example.com", parsed["proxies"][0]["server"])
         self.assertIn(PUBLIC_RULE_URL, result)
@@ -518,7 +524,7 @@ secret: CHANGE_ME
         source = f"""policy_groups:
   - select:
       name: Personal Airport
-      urls:
+      urls_disabled:
         - {PRIVATE_URL}
       update_interval: 21600
   - select:
@@ -526,7 +532,7 @@ secret: CHANGE_ME
       policies: [Personal Airport, Disabled Airport, DIRECT]
   - external:
       name: Disabled Airport
-      urls_disabled:
+      urls:
         - https://private.invalid/disabled?token=FAKE_DISABLED_TOKEN
 rules:
   - rule_set:
@@ -564,13 +570,14 @@ default_proxy_group: Proxy
             }],
             parsed["modules"],
         )
-        self.assertEqual("拼好鸡", parsed["policy_groups"][0]["select"]["name"])
+        self.assertEqual("订阅一", parsed["policy_groups"][0]["select"]["name"])
         self.assertEqual(
             ["获取到的订阅链接"],
             parsed["policy_groups"][0]["select"]["urls"],
         )
         disabled = parsed["policy_groups"][2]["external"]
-        self.assertEqual("机场", disabled["name"])
+        self.assertEqual("订阅二", disabled["name"])
+        self.assertEqual(["订阅一", "DIRECT"], parsed["policy_groups"][1]["select"]["policies"])
         self.assertEqual(
             ["获取到的订阅链接"], disabled["urls_disabled"]
         )
@@ -932,7 +939,7 @@ default_proxy_group: Proxy
             },
         )
         self.assertEqual(
-            0,
+            3,
             outputs["mihomo_allen.yaml"].count("#    interval: 21600"),
         )
 
@@ -952,7 +959,7 @@ default_proxy_group: Proxy
             for payload in group.values()
             if "urls" in payload
         ]
-        self.assertEqual(2, len(egern_subscriptions))
+        self.assertEqual(1, len(egern_subscriptions))
         self.assertTrue(all(payload["update_interval"] == 21600 for payload in egern_subscriptions))
 
     def test_committed_outputs_preserve_routing_optimizations(self):
@@ -1098,25 +1105,38 @@ default_proxy_group: Proxy
                 self.assertNotIn(old,groups)
             self.assertIn('Netflix',groups)
 
-    def test_committed_outputs_use_renamed_primary_subscription(self):
-        named_outputs = (
-            "surge_mac_allen.conf",
-            "surge_iphone_allen.conf",
-            "quantumultx_allen.conf",
-            "loon_allen.lcf",
-        )
-        for filename in named_outputs:
+    def test_committed_outputs_only_enable_first_of_four_subscriptions(self):
+        names = ["订阅一", "订阅二", "订阅三", "订阅四"]
+        for filename in sorted(load_sanitizer().CONFIG_NAMES):
             text = (OUTPUT_DIR / filename).read_text(encoding="utf-8")
             with self.subTest(filename=filename):
-                self.assertIn("拼好鸡", text)
-                self.assertNotIn("Allen合集订阅", text)
-
-        mihomo_text = (OUTPUT_DIR / "mihomo_allen.yaml").read_text(
-            encoding="utf-8"
-        )
-        mihomo = yaml.safe_load(mihomo_text)
-        self.assertEqual(["拼好鸡", "机场"], list(mihomo["proxy-providers"]))
-        self.assertNotIn("Allen合集订阅", mihomo_text)
+                for old_name in ("拼好鸡", "白菜灵车", "Allen合集订阅"):
+                    self.assertNotIn(old_name, text)
+                if filename.startswith("surge_"):
+                    entries = re.findall(r"(?m)^(# )?(订阅.) = .*policy-path=获取到的订阅链接", text)
+                    self.assertEqual(list(zip(["", "# ", "# ", "# "], names)), entries)
+                    self.assertRegex(text, r'(?m)^全部节点 = .*include-other-group="订阅一"')
+                elif filename.startswith("mihomo_"):
+                    config = yaml.safe_load(text)
+                    self.assertEqual(names[:1], list(config["proxy-providers"]))
+                    self.assertEqual(names[1:], re.findall(r"(?m)^#  (订阅.):$", text))
+                    for group in config["proxy-groups"]:
+                        if "use" in group:
+                            self.assertEqual(names[:1], group["use"])
+                elif filename == "egern_byallen.yaml":
+                    config = yaml.safe_load(text)
+                    groups = [next(iter(group.values())) for group in config["policy_groups"]]
+                    self.assertEqual(names[:1], [group["name"] for group in groups if "urls" in group])
+                    self.assertEqual(names[1:], [group["name"] for group in groups if "urls_disabled" in group])
+                    self.assertEqual(names[0], config["default_subscription_group"])
+                    self.assertEqual(names[:1], next(group["policies"] for group in groups if group["name"] == "All Server"))
+                else:
+                    prefix = (
+                        r"获取到的订阅链接, tag=(订阅.)" if filename.startswith("quantumultx_")
+                        else r"(订阅.) = 获取到的订阅链接"
+                    )
+                    entries = re.findall(rf"(?m)^{prefix},.*enabled=(true|false)", text)
+                    self.assertEqual(list(zip(names, ["true", "false", "false", "false"])), entries)
 
     def test_committed_outputs_use_owned_ai_priority_layer(self):
         for name in routing.CLIENTS:

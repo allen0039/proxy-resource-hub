@@ -39,7 +39,7 @@ App Store 链接指向应用官方商店页面。部分应用可能未在所有�
 
 1. 在下面表格中找到自己的客户端。
 2. 点击 `Raw 下载`，把配置保存到本地。
-3. 搜索 `获取到的订阅链接`，替换第一条已启用订阅的 URL。
+3. 找到 `订阅一`，将其中的 `获取到的订阅链接` 替换为自己的订阅 URL。
 4. 导入客户端，更新订阅和远程资源。
 
 不要直接把本页或 Raw 地址当成远程配置订阅。公开模板需要填写私人信息，应该作为本地配置使用。
@@ -85,14 +85,15 @@ App Store 链接指向应用官方商店页面。部分应用可能未在所有�
 
 ### 第二步：填写机场订阅
 
-每份模板默认只启用第一份订阅，名称为 `拼好鸡`；其余保留订阅依次命名为 `机场`、`自建`、`备用`、`优选`。先替换第一条即可。
+八份模板默认只启用 `订阅一`；`订阅二`、`订阅三` 和 `订阅四` 作为停用的预留项。首次使用只需填写 `订阅一`。
 
 | 客户端 | 搜索位置 | 需要修改的内容 |
 | --- | --- | --- |
-| Mihomo | `proxy-providers` | 替换 `拼好鸡` 下的 `url` |
-| Surge | `[Proxy Group]` | 替换 `拼好鸡` 行中的 `policy-path` |
-| Quantumult X | `[server_remote]` | 替换第一条 `enabled=true` 的 URL |
-| Loon | `[Remote Proxy]` | 替换 `拼好鸡 =` 后面的 URL |
+| Mihomo | `proxy-providers` | 替换 `订阅一` 下的 `url` |
+| Surge | `[Proxy Group]` | 替换 `订阅一` 行中的 `policy-path` |
+| Quantumult X | `[server_remote]` | 替换 `tag=订阅一` 这一行的 URL |
+| Loon | `[Remote Proxy]` | 替换 `订阅一 =` 后面的 URL |
+| Egern | `policy_groups` | 替换 `name: 订阅一` 下 `urls` 中的地址 |
 
 只替换 URL，不要随意修改主订阅名称。地区策略组依赖该名称读取节点。
 
@@ -120,7 +121,7 @@ App Store 链接指向应用官方商店页面。部分应用可能未在所有�
 
 ```yaml
 proxy-providers:
-  拼好鸡:
+  订阅一:
     url: "获取到的订阅链接"
 
 secret: CHANGE_ME
@@ -132,6 +133,7 @@ secret: CHANGE_ME
 2. 把 `CHANGE_ME` 改成强口令。
 3. 保持 YAML 缩进，不要使用 Tab。
 4. 加载配置后，在面板中更新 Proxy Provider。
+5. 如需启用预留订阅，取消对应 Provider 整块的注释并填写 URL；需要该订阅参与的显式 `use` 列表也要加入其名称。
 
 单节点写在 `proxies`，订阅节点由 `proxy-providers` 提供。模板中的 `proxy: DIRECT` 使用 Mihomo 内置直连出口，只表示直连下载订阅，不代表节点流量全部直连；无需额外定义名为“直连”的本地节点。策略组和规则 Provider 均显式声明完整字段，不使用可能被订阅转换工具忽略的 YAML 合并锚点。
 
@@ -140,14 +142,14 @@ secret: CHANGE_ME
 需要修改：
 
 ```ini
-拼好鸡 = select, policy-path=获取到的订阅链接, update-interval=86400
+订阅一 = select, policy-path=获取到的订阅链接, update-interval=21600
 ```
 
 操作要点：
 
 1. 只替换 `policy-path=` 后面的 URL。
-2. 保留 `拼好鸡` 名称和后续参数。
-3. 备用订阅行以 `#` 开头；替换 URL 并删除 `#` 后才会启用。
+2. 保留 `订阅一` 名称和后续参数。
+3. 如需启用预留订阅，填写 URL、删除对应行开头的 `#`，再把该订阅名称加入 `全部节点` 的 `include-other-group`。
 4. MITM 证书需要在 Surge 和系统中本地配置并信任。
 
 Mac 和 iPhone 必须选择对应文件。公开模板不包含特定设备的来源 IP 直连规则；需要下载器直连保护时，请在私人副本中按实际设备地址配置。
@@ -158,7 +160,7 @@ Mac 和 iPhone 必须选择对应文件。公开模板不包含特定设备的�
 
 ```ini
 [server_remote]
-获取到的订阅链接, tag=拼好鸡, update-interval=172800, opt-parser=false, enabled=true
+获取到的订阅链接, tag=订阅一, update-interval=21600, opt-parser=false, enabled=true
 
 [server_local]
 # 需要单节点时写在这里
@@ -166,7 +168,7 @@ Mac 和 iPhone 必须选择对应文件。公开模板不包含特定设备的�
 
 操作要点：
 
-1. 替换 `[server_remote]` 第一条 URL。
+1. 替换 `[server_remote]` 中 `tag=订阅一` 这一行的 URL。启用预留订阅时，还需将对应的 `enabled=false` 改为 `enabled=true`。
 2. 原生 Quantumult X 订阅使用 `opt-parser=false`。
 3. 需要转换的非原生订阅才使用 `opt-parser=true`。
 4. 单节点添加到保留的 `[server_local]`。
@@ -178,7 +180,7 @@ Mac 和 iPhone 必须选择对应文件。公开模板不包含特定设备的�
 
 ```ini
 [Remote Proxy]
-拼好鸡 = 获取到的订阅链接,udp=true,skip-cert-verify=false,enabled=true
+订阅一 = 获取到的订阅链接,udp=true,skip-cert-verify=false,enabled=true
 ```
 
 操作要点：
@@ -195,8 +197,8 @@ Mac 和 iPhone 必须选择对应文件。公开模板不包含特定设备的�
 
 ```yaml
 policy_groups:
-  - select:
-      name: 拼好鸡
+  - external:
+      name: 订阅一
       urls:
         - 获取到的订阅链接
 ```
@@ -204,8 +206,8 @@ policy_groups:
 操作要点：
 
 1. 只替换 `urls` 下第一条 `获取到的订阅链接`。
-2. 多机场可继续在 `urls` 下添加订阅 URL。
-3. 保留 `default_subscription_group: 拼好鸡` 和 `default_proxy_group: Proxy`。
+2. 如需启用预留订阅，填写 URL、将对应的 `urls_disabled` 改为 `urls`，并把该订阅名称加入 `All Server` 的 `policies`。
+3. 保留 `default_subscription_group: 订阅一` 和 `default_proxy_group: Proxy`。
 4. 公开模板不包含 MITM、脚本、模块、证书或本地节点；这些内容只能在私人副本中按需配置。
 5. 导入后更新订阅与远程规则，确认策略组均能正常引用。
 
@@ -231,7 +233,7 @@ Egern 使用已发布的原生 YAML：SKK 基础广告采用 Repcz 的 `Ads_Sukk
 
 ## 新手不要随便改这些内容
 
-- 不要重命名 `拼好鸡`、`机场`、`自建`、`备用`、`优选`、`Proxy`、Quantumult X 的内置 `proxy`、`Final` 和地区策略组。
+- 不要重命名 `订阅一` 到 `订阅四`、`Proxy`、Quantumult X 的内置 `proxy`、`Final` 和地区策略组。
 - 不要打乱规则顺序，规则从上到下首次匹配生效。
 - 不要随意修改地区筛选正则，否则可能出现节点串组或节点为空。
 - 不要全局关闭证书校验。

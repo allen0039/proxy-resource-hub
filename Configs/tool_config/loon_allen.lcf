@@ -63,13 +63,13 @@ local.adguard.org = server:system
 [Remote Proxy]
 # 订阅使用说明：
 # 1. [Remote Proxy] 每行格式为“订阅名 = URL,参数”，请将 URL 替换为自己的订阅地址。
-# 2. enabled=true 加载该订阅，enabled=false 暂不加载；当前启用 拼好鸡和白菜灵车。
+# 2. enabled=true 加载该订阅，enabled=false 暂不加载；默认只启用订阅一。
 # 3. skip-cert-verify=false 保持证书校验；地区组为空时检查 [Remote Filter] 与节点名称。
 # 4. Loon 配置文件不提供订阅刷新周期字段；请在 App 的节点订阅设置中选择每 6 小时更新。
-拼好鸡 = 获取到的订阅链接,udp=true,block-quic=true,fast-open=default,vmess-aead=true,skip-cert-verify=false,enabled=true,flexible-sni=false,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bamboo.png
-机场 = 获取到的订阅链接,udp=true,block-quic=true,fast-open=default,vmess-aead=true,skip-cert-verify=false,enabled=true,flexible-sni=false,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bamboo.png
-自建 = 获取到的订阅链接,udp=true,block-quic=false,fast-open=default,vmess-aead=true,skip-cert-verify=false,enabled=false,flexible-sni=false,img-url=https://raw.githubusercontent.com/Orz-3/mini/master/Alpha/Vpn.png
-备用 = 获取到的订阅链接,udp=true,block-quic=true,fast-open=default,vmess-aead=true,skip-cert-verify=false,enabled=false,flexible-sni=false,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Filter.png
+订阅一 = 获取到的订阅链接,udp=true,block-quic=true,fast-open=default,vmess-aead=true,skip-cert-verify=false,enabled=true,flexible-sni=false,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bamboo.png
+订阅二 = 获取到的订阅链接,udp=true,block-quic=true,fast-open=default,vmess-aead=true,skip-cert-verify=false,enabled=false,flexible-sni=false,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bamboo.png
+订阅三 = 获取到的订阅链接,udp=true,block-quic=false,fast-open=default,vmess-aead=true,skip-cert-verify=false,enabled=false,flexible-sni=false,img-url=https://raw.githubusercontent.com/Orz-3/mini/master/Alpha/Vpn.png
+订阅四 = 获取到的订阅链接,udp=true,block-quic=true,fast-open=default,vmess-aead=true,skip-cert-verify=false,enabled=false,flexible-sni=false,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Filter.png
 
 [Proxy Group]
 Proxy = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,DIRECT,全部节点,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png
@@ -154,6 +154,8 @@ DOMAIN,rfc.uhdnow.com,RFC节点
 # YouTube 图片与视频使用同一业务组，优先于地区 us.list 中的 ggpht.com。
 DOMAIN-SUFFIX,ggpht.com,YouTube
 DOMAIN-SUFFIX,ytimg.com,YouTube
+DOMAIN-SUFFIX,steamcontent.com,DIRECT
+DOMAIN,steampipe.akamaized.net,DIRECT
 
 # === 2. 国内 App 兼容放行 ===
 # 精确放行常见国内调度/解析端点；不对整个国内域名或全部云厂商做提前放行。

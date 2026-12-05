@@ -2,7 +2,7 @@
 # 公开模板：请填写自己的订阅，并在本机配置认证信息。
 # 私人设备、服务域名与地址应仅保存在本地副本中。
 proxy-providers:
-  拼好鸡:
+  订阅一:
     url: "获取到的订阅链接"
     type: http
     interval: 21600
@@ -12,16 +12,26 @@ proxy-providers:
       url: http://cp.cloudflare.com/generate_204
       interval: 900
     proxy: DIRECT
-  机场:
-    url: "获取到的订阅链接"
-    type: http
-    interval: 21600
-    filter: ^(?!.*(拒绝|直连|群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|套餐到期|流量重置|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|提示|特别|访问|支持|教程|关注|更新|作者|加入|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|traffic|Traffic|Expire|Reset))
-    health-check:
-      enable: true
-      url: http://cp.cloudflare.com/generate_204
-      interval: 300
-    proxy: DIRECT
+#  订阅二:
+#    url: "获取到的订阅链接"
+#    type: http
+#    interval: 21600
+#    filter: ^(?!.*(拒绝|直连|群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|套餐到期|流量重置|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|提示|特别|访问|支持|教程|关注|更新|作者|加入|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|traffic|Traffic|Expire|Reset))
+#    health-check:
+#      enable: true
+#      url: http://cp.cloudflare.com/generate_204
+#      interval: 300
+#    proxy: DIRECT
+#  订阅三:
+#    url: "获取到的订阅链接"
+#    type: http
+#    interval: 21600
+#    proxy: DIRECT
+#  订阅四:
+#    url: "获取到的订阅链接"
+#    type: http
+#    interval: 21600
+#    proxy: DIRECT
 ## 本地固定出口，不参与地区节点策略组
 proxies:
   - name: Tailscale
@@ -526,7 +536,7 @@ proxy-groups:
   - name: 日本故转
     type: fallback
     use:
-      - 拼好鸡
+      - 订阅一
     empty-fallback: DIRECT
     url: http://cp.cloudflare.com/generate_204
     interval: 300
@@ -536,7 +546,7 @@ proxy-groups:
   - name: 美国故转
     type: fallback
     use:
-      - 拼好鸡
+      - 订阅一
     empty-fallback: DIRECT
     url: http://cp.cloudflare.com/generate_204
     interval: 300
@@ -601,8 +611,7 @@ proxy-groups:
   - name: RFC节点
     type: select
     use:
-      - 拼好鸡
-      - 机场
+      - 订阅一
     empty-fallback: DIRECT
     filter: RFC
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AfreecaTV.png
@@ -634,6 +643,8 @@ rules:
   - DOMAIN,rfc.uhdnow.com,RFC节点
   - DOMAIN-SUFFIX,ggpht.com,YouTube
   - DOMAIN-SUFFIX,ytimg.com,YouTube
+  - DOMAIN-SUFFIX,steamcontent.com,DIRECT
+  - DOMAIN,steampipe.akamaized.net,DIRECT
   - DOMAIN-SUFFIX,amdc.m.taobao.com,DIRECT
   - DOMAIN-SUFFIX,amdcopen.m.taobao.com,DIRECT
   - DOMAIN,httpdns.alicdn.com,DIRECT

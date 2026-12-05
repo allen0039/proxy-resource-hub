@@ -599,7 +599,7 @@ policy_groups:
 - fallback:
     name: 日本故转
     policies:
-    - 拼好鸡
+    - 订阅一
     flatten: true
     filter: (?i)^(?!.*(家用|家庭|家宽|verizon$|\bISP\b)).+$
     interval: 300
@@ -608,7 +608,7 @@ policy_groups:
 - fallback:
     name: 美国故转
     policies:
-    - 拼好鸡
+    - 订阅一
     flatten: true
     filter: (?i)^(?!.*(家用|家庭|家宽|verizon$|\bISP\b)).+$
     interval: 300
@@ -688,13 +688,12 @@ policy_groups:
 - select:
     name: All Server
     policies:
-    - 拼好鸡
-    - 机场
+    - 订阅一
     flatten: true
     filter: (?i)^(?!.*(邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|套餐到期|流量重置|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|群|交流群|官方群|用户群|群组|社群|群聊|贩卖|倒卖|防止|国内|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|GAME|Tailscale|\d{4}-\d{2}-\d{2}|\dG)).+$
     hidden: true
 - external:
-    name: 拼好鸡
+    name: 订阅一
     type: select
     update_interval: 21600
     urls:
@@ -703,16 +702,16 @@ policy_groups:
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bamboo.png
     hidden: true
 - external:
-    name: 机场
+    name: 订阅二
     type: select
     update_interval: 21600
-    urls:
+    urls_disabled:
     - 获取到的订阅链接
     block_quic: true
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bamboo.png
     hidden: true
 - external:
-    name: 自建
+    name: 订阅三
     type: select
     update_interval: 21600
     urls_disabled:
@@ -721,7 +720,7 @@ policy_groups:
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Alpha/Vpn.png
     hidden: true
 - external:
-    name: 备用
+    name: 订阅四
     type: select
     update_interval: 21600
     urls_disabled:
@@ -754,6 +753,12 @@ rules:
 - domain_suffix:
     match: ytimg.com
     policy: YouTube
+- domain_suffix:
+    match: steamcontent.com
+    policy: DIRECT
+- domain:
+    match: steampipe.akamaized.net
+    policy: DIRECT
 - domain_suffix:
     match: amdc.m.taobao.com
     policy: DIRECT
@@ -2936,5 +2941,5 @@ modules:
 - name: 哔哩哔哩去广告
   url: https://raw.githubusercontent.com/zqzess/rule_for_quantumultX/master/Surge/Module/bilibili_adBlock.sgmodule
   enabled: true
-default_subscription_group: 拼好鸡
+default_subscription_group: 订阅一
 default_proxy_group: Proxy
