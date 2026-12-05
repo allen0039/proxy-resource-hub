@@ -3,7 +3,7 @@
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/cdn.conf
 # Source: https://ruleset.skk.moe/List/non_ip/cdn.conf
-# Rule count: 4784
+# Rule count: 4785
 
 domain_set:
   - "7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
@@ -2764,6 +2764,7 @@ domain_set:
   - "creator-image.javhd.com"
   - "cw-image-resizer.cwg.tw"
   - "dd.blackhawknetwork.com"
+  - "digitalassets.tesla.com"
   - "dlstats.izzyondroid.org"
   - "doujin-assets.dmm.co.jp"
   - "eaassets-a.akamaihd.net"

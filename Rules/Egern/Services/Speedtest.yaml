@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/speedtest.conf
-# Rule count: 3521
+# Rule count: 3528
 
 domain_set:
   - "7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
@@ -168,8 +168,11 @@ domain_set:
   - "teste.mov.pro.br"
   - "77.testdebit.info"
   - "7starinternet.com"
+  - "dus-rtr1.guwin.us"
+  - "iad-rtr1.guwin.us"
   - "iperf.gakijken.nl"
   - "kami.smartone.com"
+  - "lon-rtr1.guwin.us"
   - "mirror.nforce.com"
   - "mns.i-systems.com"
   - "nico2004canada.de"
@@ -266,6 +269,7 @@ domain_set:
   - "tnookla.tn.edu.tw"
   - "two.speed.airc.it"
   - "vitesse.cogeco.ca"
+  - "waw-rtr1.guwin.us"
   - "wrlcc.synology.me"
   - "www.librespeed.fi"
   - "ch1.chtm.hinet.net"
@@ -280,6 +284,7 @@ domain_set:
   - "fetzl1.seed.net.tw"
   - "hc1.chtm.hinet.net"
   - "hk.mymonitor.space"
+  - "ixr01.ams.guwin.us"
   - "kh1.chtm.hinet.net"
   - "one.speed.c4g7.com"
   - "ookla.argsment.com"
@@ -2064,6 +2069,7 @@ domain_set:
   - "speedtest.cmltelephone.com"
   - "speedtest.cns-internet.com"
   - "speedtest.cyberline.com.br"
+  - "speedtest.dallas.xiber.net"
   - "speedtest.de.senko.network"
   - "speedtest.dsgroupmedia.com"
   - "speedtest.ed.shawcable.net"
@@ -2497,6 +2503,7 @@ domain_set:
   - "speedtest.nl1.mirhosting.net"
   - "speedtest.nl3.mirhosting.net"
   - "speedtest.novateldigital.com"
+  - "speedtest.novatelekom.com.tr"
   - "speedtest.ollatelecom.com.br"
   - "speedtest.optyxbroadband.com"
   - "speedtest.provedoracesso.net"
