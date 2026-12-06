@@ -3,9 +3,9 @@
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/cdn.conf
 # Source: https://ruleset.skk.moe/List/non_ip/cdn.conf
-# Upstream Last Updated: 2026-12-04T15:10:06.021Z (domainset)
+# Upstream Last Updated: 2026-12-05T16:16:06.338Z (domainset)
 # Upstream Last Updated: 2026-11-30T09:44:05.913Z (non_ip)
-# Rule count: 4785
+# Rule count: 4789
 
 DOMAIN,7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe
 DOMAIN,0x0.st
@@ -1047,6 +1047,7 @@ DOMAIN,s3.anilist.co
 DOMAIN,s3.envato.com
 DOMAIN,s3.go2778.com
 DOMAIN,s4.anilist.co
+DOMAIN,s53.erome.com
 DOMAIN,sat.windy.com
 DOMAIN-SUFFIX,sendspace.com
 DOMAIN-SUFFIX,sfbassets.com
@@ -1790,6 +1791,7 @@ DOMAIN,assets.volvo.com
 DOMAIN,assets.xmind.net
 DOMAIN,assets.zephr.com
 DOMAIN,assets2.canny.io
+DOMAIN,avatar.erome.com
 DOMAIN,badges.gitter.im
 DOMAIN-SUFFIX,blackbaudcdn.net
 DOMAIN-SUFFIX,blink-script.com
@@ -2621,6 +2623,7 @@ DOMAIN,imagecdn.mixlr.com
 DOMAIN,imageio.forbes.com
 DOMAIN-SUFFIX,images-dnxlive.com
 DOMAIN-SUFFIX,images.androeed.ru
+DOMAIN,images.barrons.com
 DOMAIN,images.g2crowd.com
 DOMAIN,images.moegoat.com
 DOMAIN,images.samsung.com
@@ -3572,6 +3575,7 @@ DOMAIN,quests.armorgames.com
 DOMAIN,resize-image.vocus.cc
 DOMAIN,resizing.flixster.com
 DOMAIN,resource-accel.fs.com
+DOMAIN,resource.flomoapp.com
 DOMAIN,resource.logitech.com
 DOMAIN,rest.happierleads.com
 DOMAIN,scontent.whatsapp.net

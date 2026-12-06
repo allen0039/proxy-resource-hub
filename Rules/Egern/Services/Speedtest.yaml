@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/speedtest.conf
-# Rule count: 3528
+# Rule count: 3531
 
 domain_set:
   - "7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
@@ -792,6 +792,7 @@ domain_set:
   - "40gspeedtest.mnsi.net"
   - "armageddon.uvensys.de"
   - "aus-nperf.verizon.net"
+  - "cellular-st.pttnz.com"
   - "d-pcommunications.com"
   - "dallas1.cabospeed.com"
   - "duncan1.cabospeed.com"
@@ -1303,6 +1304,7 @@ domain_set:
   - "denizli.verinomidns.com"
   - "dgtookla01.fibering.com"
   - "fast.blackbearfiber.com"
+  - "gigagpon.giganet.com.tr"
   - "h1speedtest.htelecom.es"
   - "hasanspts.hascoding.com"
   - "hizaydin.durunet.com.tr"
@@ -2237,6 +2239,7 @@ domain_set:
   - "mspeedtest.linkceara.com.br"
   - "nets-mad01.servihosting.net"
   - "ny00svp-speed11.svc.tds.net"
+  - "nyc.speedtest.flavius.cloud"
   - "ookla.mci-1.serverforge.org"
   - "ooklaspeedtest.as198053.net"
   - "ord-cos1-ookla-1.99.network"
