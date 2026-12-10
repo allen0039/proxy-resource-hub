@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/speedtest.conf
-# Rule count: 3552
+# Rule count: 3563
 
 domain_set:
   - "7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
@@ -161,6 +161,7 @@ domain_set:
   - "spx.r2mpe.com.br"
   - "st-fmt.midco.net"
   - "st-lwr.midco.net"
+  - "st1.cfhcable.net"
   - "st1.osawi.com.tr"
   - "st1.scaleway.com"
   - "st20.netspeed.tr"
@@ -276,6 +277,7 @@ domain_set:
   - "ch1.chtm.hinet.net"
   - "ds19.vipconnect.mx"
   - "eregli.flix.net.tr"
+  - "fetcy1.seed.net.tw"
   - "fetdl2.seed.net.tw"
   - "fetkt1.seed.net.tw"
   - "fetml1.seed.net.tw"
@@ -840,6 +842,7 @@ domain_set:
   - "nico2004-speedtest.de"
   - "ntp-speed.kbro.com.tw"
   - "nty-speed.kbro.com.tw"
+  - "ookla-lhr.as36231.net"
   - "ookla.cozycritters.eu"
   - "ookla.kernwifi.com.au"
   - "ookla.mthnetworks.com"
@@ -2370,15 +2373,23 @@ domain_set:
   - "st02.speedtest.techminds.ca"
   - "st03.speedtest.techminds.ca"
   - "st05.speedtest.techminds.ca"
+  - "st06.speedtest.techminds.ca"
   - "st07.speedtest.techminds.ca"
+  - "st08.speedtest.techminds.ca"
   - "st09.speedtest.techminds.ca"
+  - "st11.speedtest.techminds.ca"
   - "st12.speedtest.techminds.ca"
   - "st13.speedtest.techminds.ca"
   - "st14.speedtest.techminds.ca"
   - "st15.speedtest.techminds.ca"
   - "st17.speedtest.techminds.ca"
+  - "st18.speedtest.techminds.ca"
   - "st22.speedtest.techminds.ca"
   - "st24.speedtest.techminds.ca"
+  - "st26.speedtest.techminds.ca"
+  - "st27.speedtest.techminds.ca"
+  - "st28.speedtest.techminds.ca"
+  - "st31.speedtest.techminds.ca"
   - "st32.speedtest.techminds.ca"
   - "st33.speedtest.techminds.ca"
   - "st35.speedtest.techminds.ca"
