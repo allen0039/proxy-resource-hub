@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/speedtest.conf
-# Rule count: 3563
+# Rule count: 3565
 
 domain_set:
   - "7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
@@ -2319,6 +2319,7 @@ domain_set:
   - "speedtest.lax1.nitelusa.net"
   - "speedtest.linkselect.com.br"
   - "speedtest.logonbroadband.in"
+  - "speedtest.lsan.ca.ogital.ai"
   - "speedtest.miam.fl.wtsky.net"
   - "speedtest.milaninternet.com"
   - "speedtest.mobtelecom.com.br"
@@ -2395,6 +2396,7 @@ domain_set:
   - "st35.speedtest.techminds.ca"
   - "st36.speedtest.techminds.ca"
   - "st37.speedtest.techminds.ca"
+  - "st38.speedtest.techminds.ca"
   - "stbarriewireless.rogers.com"
   - "stbowmanville.netcrawler.ca"
   - "stguelphwireless.rogers.com"
