@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/non_ip/stream.conf
-# Rule count: 336
+# Rule count: 339
 
 domain_set:
   - "7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
@@ -75,6 +75,7 @@ domain_suffix_set:
   - "dmm.com"
   - "fox.com"
   - "hbo.com"
+  - "hulu.jp"
   - "hulu.tv"
   - "hulu.us"
   - "itv.com"
@@ -121,6 +122,7 @@ domain_suffix_set:
   - "dssott.com"
   - "fanfox.net"
   - "foxdcg.com"
+  - "happyon.jp"
   - "hbomax.com"
   - "hbonow.com"
   - "huluim.com"
@@ -187,6 +189,7 @@ domain_suffix_set:
   - "ext-twitch.tv"
   - "hbogoasia.com"
   - "hbomaxcdn.com"
+  - "hjholdings.jp"
   - "ibytedtos.com"
   - "indaznlab.com"
   - "mytvsuper.com"
