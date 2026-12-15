@@ -964,7 +964,7 @@ default_proxy_group: Proxy
                 self.assertTrue(any(token in u and p=='国外媒体' for u,p in routing.remote(name)))
 
     def test_committed_merged_policies_keep_remote_rule_sources(self):
-        for name in sorted(sanitizer.OUTPUT_NAMES.values()):
+        for name in sorted(load_sanitizer().CONFIG_NAMES):
             with self.subTest(name=name):
                 groups = routing.groups(name)
                 self.assertIn("开发服务", groups)
