@@ -64,17 +64,9 @@ SUPPORTED_AI_REGION_ORDER = [
     '欧洲节点',
     '其他地区',
 ]
-DOCKER_ICON_URL = (
-    "https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/"
-    "icons/docker.png?v=b5317ee"
-)
-LEGACY_DOCKER_ICON_URL = (
-    "https://raw.githubusercontent.com/walkxcode/dashboard-icons/"
-    "main/png/docker.png"
-)
-BROKEN_DOCKER_ICON_URL = (
+DEVELOPMENT_ICON_URL = (
     "https://raw.githubusercontent.com/Koolson/Qure/master/"
-    "IconSet/Color/Docker.png"
+    "IconSet/Color/GitHub.png"
 )
 HOME_POLICY_NAME = "家宽节点"
 HOME_POLICY_REGEX = r"(?i)(家用|家庭|家宽|\bISP\b)"
@@ -971,27 +963,19 @@ default_proxy_group: Proxy
             for token in ('Disney','HBO'):
                 self.assertTrue(any(token in u and p=='国外媒体' for u,p in routing.remote(name)))
 
-    def test_committed_docker_policy_uses_a_valid_icon_source(self):
-        icon_path = ROOT / "icons" / "docker.png"
-        self.assertTrue(icon_path.is_file())
-        self.assertGreater(icon_path.stat().st_size, 0)
-        for name in NON_EGERN_CONFIG_NAMES:
-            text = (OUTPUT_DIR / name).read_text(encoding="utf-8")
+    def test_committed_merged_policies_keep_remote_rule_sources(self):
+        for name in sorted(sanitizer.OUTPUT_NAMES.values()):
             with self.subTest(name=name):
-                self.assertIn(DOCKER_ICON_URL, text)
-                self.assertNotIn(LEGACY_DOCKER_ICON_URL, text)
-                self.assertNotIn(BROKEN_DOCKER_ICON_URL, text)
-
-        egern = yaml.safe_load(
-            (OUTPUT_DIR / "egern_byallen.yaml").read_text(encoding="utf-8")
-        )
-        docker = next(
-            payload
-            for group in egern["policy_groups"]
-            for payload in group.values()
-            if payload.get("name") == "Docker"
-        )
-        self.assertEqual(DOCKER_ICON_URL, docker["icon"])
+                groups = routing.groups(name)
+                self.assertIn("开发服务", groups)
+                self.assertIn("台湾节点", groups["国外媒体"])
+                self.assertTrue({"GitHub", "Docker", "巴哈姆特"}.isdisjoint(groups))
+                self.assertIn(DEVELOPMENT_ICON_URL, routing.read(name))
+                self.assertIn(("DOMAIN", "api.github.com", "开发服务"), routing.local(name))
+                remotes = routing.remote(name)
+                for service, expected in (("github", "开发服务"), ("docker", "开发服务"), ("bahamut", "国外媒体")):
+                    policies = [policy for url, policy in remotes if url.rsplit("/", 1)[-1].split(".")[0].casefold() == service]
+                    self.assertEqual([expected], policies, service)
 
     def test_committed_docker_domains_have_no_local_override(self):
         domains = ("docker.com", "docker.io", "dockerhub.com")
@@ -1017,6 +1001,7 @@ default_proxy_group: Proxy
             with self.subTest(name=name):
                 for rule_template in rules:
                     self.assertNotIn(rule_template.format(policy="Docker"), text)
+                    self.assertNotIn(rule_template.format(policy="开发服务"), text)
                     self.assertNotIn(rule_template.format(policy="美国节点"), text)
 
     def test_committed_quantumultx_uses_builtin_lowercase_proxy(self):

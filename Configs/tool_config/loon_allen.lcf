@@ -86,7 +86,6 @@ YouTube = select,香港节点,日本节点,新加坡节点,美国节点,台湾�
 Netflix = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Netflix.png
 Emby = select,DIRECT,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,RFC节点,Proxy,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Emby.png
 Spotify = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png
-巴哈姆特 = select,香港节点,台湾节点,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bahamut.png
 
 哔哩哔哩 = select,DIRECT,香港节点,新加坡节点,台湾节点,Proxy,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png
 国外媒体 = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Streaming.png
@@ -101,8 +100,7 @@ Apple = select,DIRECT,Proxy,香港节点,日本节点,新加坡节点,美国节�
 # Apple Push = select,香港节点,日本节点,新加坡节点,美国节点,日本优选,美国优选,DIRECT,img-url = https://fastly.jsdelivr.net/gh/fmz200/wool_scripts@main/icons/apps/Apple_Messages.png
 Microsoft = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png
 OneDrive = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,Microsoft,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/OneDrive.png
-GitHub = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png
-Docker = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/icons/docker.png?v=b5317ee
+开发服务 = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png
 
 游戏平台 = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/applegamecenter.png
 CDN = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cloudflare.png
@@ -226,9 +224,9 @@ IP-CIDR,180.76.76.200/32,REJECT,no-resolve
 # Gemini 保持使用 Google；ChatGPT、Claude、NotebookLM 等继续使用 AI。
 DOMAIN-SUFFIX,safebrowsing.google.com,Google
 # GitHub API 保留明确归属；Copilot 的独立端点由 AI 规则处理。
-DOMAIN-SUFFIX,github.io,GitHub
-DOMAIN-SUFFIX,githubassets.com,GitHub
-DOMAIN,api.github.com,GitHub
+DOMAIN-SUFFIX,github.io,开发服务
+DOMAIN-SUFFIX,githubassets.com,开发服务
+DOMAIN,api.github.com,开发服务
 # 自有 AI + SKK 作为主体；补齐原 AIGC 中少量专属端点。
 DOMAIN-SUFFIX,cursor.com,AI
 DOMAIN-SUFFIX,claudeusercontent.com,AI
@@ -280,8 +278,8 @@ https://ruleset.skk.moe/List/non_ip/microsoft_cdn.conf, policy=DIRECT, tag=微�
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Google/gemini.list, policy=Google, tag=Gemini, enabled=true
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/AI/ai.list, policy=AI, tag=AI自有规则, enabled=true
 https://ruleset.skk.moe/List/non_ip/ai.conf, policy=AI, tag=AI补充, enabled=true
-https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Loon/GitHub/GitHub.list, policy=GitHub, tag=GitHub·GitHub, enabled=true
-https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Docker/Docker.list, policy=Docker, tag=Docker, enabled=true
+https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Loon/GitHub/GitHub.list, policy=开发服务, tag=GitHub·GitHub, enabled=true
+https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Docker/Docker.list, policy=开发服务, tag=Docker, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Loon/YouTube/YouTube.list, policy=YouTube, tag=YouTube·YouTube, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Loon/OneDrive/OneDrive.list, policy=OneDrive, tag=OneDrive·OneDrive, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/TikTok/TikTok.list, policy=TikTok, tag=TikTok, enabled=true
@@ -289,7 +287,7 @@ https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Emby/Emby.list, policy=Emby, tag=Emby, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Disney/Disney.list, policy=国外媒体, tag=迪士尼+, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/HBO/HBO.list, policy=国外媒体, tag=HBO, enabled=true
-https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Bahamut/Bahamut.list, policy=巴哈姆特, tag=巴哈姆特, enabled=true
+https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Bahamut/Bahamut.list, policy=国外媒体, tag=巴哈姆特, enabled=true
 https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Porn.list, policy=特殊媒体, tag=特殊媒体, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Loon/PayPal/PayPal.list, policy=PayPal, tag=PayPal·PayPal, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Loon/Spotify/Spotify.list, policy=Spotify, tag=Spotify·Spotify, enabled=true

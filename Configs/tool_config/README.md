@@ -223,7 +223,7 @@ policy_groups:
 
 `其他地区` 有节点时只显示筛选后的节点，不添加常驻 `DIRECT` 或额外的兜底策略组。Mihomo 保留 `empty-fallback: DIRECT`，仅在空组时使用直连；Surge 使用原生空组回退到 `DIRECT` 的行为，可能产生一次警告。Egern、Loon、Quantumult X 已撤回之前误加的常驻直连，但仅空组直连占位尚未确认，不能承诺与前两款等价。
 
-`api.github.com` 由本地精确规则固定交给 GitHub 策略。宽泛的 GitHub 和 Cloudflare 本地覆盖规则已移除；AI 专属端点由仓库自有 AI 订阅优先接管，既有第三方 AI 订阅继续作为补充。
+GitHub 和 Docker 保留各自的远程规则，但共用「开发服务」出口；`api.github.com` 仍由本地精确规则优先分流。AI 专属端点（包括 Copilot）继续走 AI。巴哈姆特规则归入「国外媒体」；遇到播放地区限制时，可为该组选择适用地区的节点。
 
 Loon 业务规则使用完整的原生经典列表，SKK 经典规则使用官方直链；没有直接订阅纯域名集。Quantumult X 的原生列表保持 `opt-parser=false`，SKK Surge 格式由已配置的 KOP-XIAO 解析器转换。Loon 基础广告使用 anti-AD 加 SKK 经典补充；QX 基础广告使用 Repcz 原生 Ads_SukkaW，PCDN 单独保留。QX 的 PCDN、微软下载和 AI 采用官方 Clash 经典输出，Apple 和流媒体采用原生 QX 来源，避免订阅含不支持条件的列表。`SurgeAligned` 未发布路径已从所有活动配置移除，不再需要发布这批生成文件。
 

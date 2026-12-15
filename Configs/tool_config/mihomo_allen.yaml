@@ -330,13 +330,6 @@ proxy-groups:
       - Proxy
       - DIRECT
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png
-  - name: 巴哈姆特
-    type: select
-    proxies:
-      - 香港节点
-      - 台湾节点
-      - DIRECT
-    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bahamut.png
   - name: 哔哩哔哩
     type: select
     proxies:
@@ -458,7 +451,7 @@ proxy-groups:
       - DIRECT
       - Microsoft
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/OneDrive.png
-  - name: GitHub
+  - name: 开发服务
     type: select
     proxies:
       - 香港节点
@@ -473,21 +466,6 @@ proxy-groups:
       - Proxy
       - DIRECT
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png
-  - name: Docker
-    type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
-    icon: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/icons/docker.png?v=b5317ee
   - name: 游戏平台
     type: select
     proxies:
@@ -707,17 +685,17 @@ rules:
   - RULE-SET,apple_cn_domain,DIRECT,no-resolve
   - RULE-SET,gemini,Google
   - DOMAIN-SUFFIX,safebrowsing.google.com,Google
-  - DOMAIN-SUFFIX,github.io,GitHub
-  - DOMAIN-SUFFIX,githubassets.com,GitHub
-  - DOMAIN,api.github.com,GitHub
+  - DOMAIN-SUFFIX,github.io,开发服务
+  - DOMAIN-SUFFIX,githubassets.com,开发服务
+  - DOMAIN,api.github.com,开发服务
   - DOMAIN-SUFFIX,cursor.com,AI
   - DOMAIN-SUFFIX,claudeusercontent.com,AI
   - DOMAIN-SUFFIX,chatgpt.livekit.cloud,AI
   - DOMAIN-SUFFIX,aicode.googleapis.com,AI
   - RULE-SET,ai_priority,AI
   - RULE-SET,ai,AI,no-resolve
-  - RULE-SET,github_domain,GitHub,no-resolve
-  - RULE-SET,docker,Docker,no-resolve
+  - RULE-SET,github_domain,开发服务,no-resolve
+  - RULE-SET,docker,开发服务,no-resolve
   - RULE-SET,youtube_domain,YouTube,no-resolve
   - RULE-SET,onedrive_domain,OneDrive,no-resolve
   - RULE-SET,tiktok_domain,TikTok,no-resolve
@@ -725,7 +703,7 @@ rules:
   - RULE-SET,emby_domain,Emby,no-resolve
   - RULE-SET,disney_domain,国外媒体,no-resolve
   - RULE-SET,hbo_domain,国外媒体,no-resolve
-  - RULE-SET,bahamut_domain,巴哈姆特,no-resolve
+  - RULE-SET,bahamut_domain,国外媒体,no-resolve
   - RULE-SET,porn_domain,特殊媒体,no-resolve
   - RULE-SET,paypal_domain,PayPal,no-resolve
   - RULE-SET,spotify_domain,Spotify,no-resolve

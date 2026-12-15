@@ -88,8 +88,8 @@ def assert_business_alignment(test, name):
     actual = groups(name)
     for group, members in source.items():
         if group not in ('Proxy','Final','Google','AI','Telegram','TikTok','国外社交','YouTube',
-                         'Netflix','Emby','Spotify','巴哈姆特','哔哩哔哩','国外媒体','特殊媒体',
-                         '国内媒体','海淘','PayPal','Apple','Microsoft','OneDrive','GitHub','Docker','游戏平台','CDN','测速'):
+                         'Netflix','Emby','Spotify','哔哩哔哩','国外媒体','特殊媒体',
+                         '国内媒体','海淘','PayPal','Apple','Microsoft','OneDrive','开发服务','游戏平台','CDN','测速'):
             continue
         if name.startswith('quantumult') and group == 'Proxy':continue
         got = normalized_members(name, actual[group])
