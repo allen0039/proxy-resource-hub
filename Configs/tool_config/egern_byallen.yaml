@@ -896,7 +896,7 @@ rules:
     match: apple-dns.net
     policy: DIRECT
 - rule_set:
-    match: https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/iCloud.yaml
+    match: https://raw.githubusercontent.com/Repcz/Tool/e9e80115ae5ed11eb62e9f2538a70da56b454485/Egern/Rules/iCloud.yaml
     policy: DIRECT
 - rule_set:
     match: https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/APNs.yaml

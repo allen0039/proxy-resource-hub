@@ -145,6 +145,21 @@ class EgernRuleUpdaterTests(unittest.TestCase):
         self.assertNotIn("git add Configs", workflow)
         self.assertNotIn("git add .", workflow)
 
+    def test_icloud_direct_uses_pinned_feed_after_private_relay(self):
+        rules = yaml.safe_load(routing.read("egern_byallen.yaml"))["rules"]
+        icloud_positions = [
+            index for index, rule in enumerate(rules)
+            if rule.get("rule_set", {}).get("match", "").endswith("/iCloud.yaml")
+        ]
+        self.assertEqual(1, len(icloud_positions))
+        icloud_index = icloud_positions[0]
+        icloud = rules[icloud_index]["rule_set"]
+        self.assertRegex(icloud["match"], r"^https://raw\.githubusercontent\.com/Repcz/Tool/[0-9a-f]{40}/Egern/Rules/iCloud\.yaml$")
+        self.assertEqual("DIRECT", icloud["policy"])
+        for host in ("mask.icloud.com", "mask-h2.icloud.com", "mask-api.icloud.com", "mask-canary.icloud.com"):
+            with self.subTest(host=host):
+                self.assertIn({"domain": {"match": host, "policy": "Apple"}}, rules[:icloud_index])
+
     def test_public_egern_config_has_surge_parity_order_and_owned_url_closure(self):
         name='egern_byallen.yaml'
         routing.assert_stage_order(self,name)
