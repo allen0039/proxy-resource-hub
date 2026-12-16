@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/speedtest.conf
-# Rule count: 3568
+# Rule count: 3569
 
 domain_set:
   - "7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
@@ -1190,6 +1190,7 @@ domain_set:
   - "speedtest.micron21.com"
   - "speedtest.mismenet.net"
   - "speedtest.mixam.com.br"
+  - "speedtest.moklav.co.jp"
   - "speedtest.net360.cloud"
   - "speedtest.netflash.net"
   - "speedtest.netzwerge.de"
