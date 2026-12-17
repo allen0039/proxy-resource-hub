@@ -3,6 +3,7 @@
 host-suffix, synology.cn, proxy
 host, qbittorrent-nox, proxy
 host-suffix, ui.com, proxy
+host-suffix, console.po0.io, proxy
 host-suffix, digitalocean.com, proxy
 host-suffix, dyndns.com, proxy
 host-suffix, whatismyip.akamai.com, proxy

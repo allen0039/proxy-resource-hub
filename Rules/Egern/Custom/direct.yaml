@@ -6,6 +6,7 @@ domain_set:
 domain_suffix_set:
   - "synology.cn"
   - "ui.com"
+  - "console.po0.io"
   - "digitalocean.com"
   - "dyndns.com"
   - "whatismyip.akamai.com"
