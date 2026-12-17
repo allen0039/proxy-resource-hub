@@ -1,6 +1,6 @@
 # SKK Derived Rules
 
-The generated CDN and Download rules in these directories are derived from
+The generated SKK rules in these directories are derived from
 [SukkaW/Surge](https://github.com/SukkaW/Surge):
 
 - `Rules/QuantumultX/SKK/`
@@ -10,11 +10,6 @@ The generated CDN and Download rules in these directories are derived from
 The upstream source and these derived rule files are licensed under
 `AGPL-3.0-only`. A copy of the license is available at
 `LICENSES/AGPL-3.0-only.txt`.
-
-The Mainland China IPv4 data in Egern `Domestic.yaml` is sourced from SKK's
-`china_ip.conf` under
-[CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). The generated
-file records both applicable SPDX licenses and the exact source URLs.
 
 `tools/update_skk_rules.py` downloads the official SKK domain-set and non-IP
 files, validates their provenance and minimum sizes, converts them into native

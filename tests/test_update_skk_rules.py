@@ -46,12 +46,7 @@ def sample_sources() -> dict[str, str]:
             "DOMAIN,assets.example",
             "DOMAIN-KEYWORD,asset-cdn",
             "DOMAIN-WILDCARD,cdn*.example",
-        ),
-        "download_domainset": skk_source("files.example", ".packages.example"),
-        "download_non_ip": skk_source(
-            "DOMAIN,files.example",
-            "DOMAIN-WILDCARD,download*.example",
-            r"URL-REGEX,^http://(.+)\.example/files",
+            r"URL-REGEX,^http://(.+)\.example/assets",
         ),
     }
 
@@ -70,21 +65,16 @@ class SkkRuleUpdaterTests(unittest.TestCase):
         self.assertIn("host-suffix, static.example, proxy", qx_cdn)
         self.assertIn("host-keyword, asset-cdn, proxy", qx_cdn)
         self.assertIn("host-wildcard, cdn*.example, proxy", qx_cdn)
+        self.assertIn(r"url-regex, ^http://(.+)\.example/assets, proxy", qx_cdn)
         self.assertEqual(qx_cdn.count("host, assets.example, proxy"), 1)
-
-        qx_download = outputs[Path("Rules/QuantumultX/SKK/Download.list")]
-        self.assertIn("host-wildcard, download*.example, proxy", qx_download)
-        self.assertIn(r"url-regex, ^http://(.+)\.example/files, proxy", qx_download)
 
         loon_cdn = outputs[Path("Rules/Loon/SKK/CDN.list")]
         self.assertIn("DOMAIN,assets.example", loon_cdn)
         self.assertIn("DOMAIN-SUFFIX,static.example", loon_cdn)
         self.assertIn("DOMAIN-KEYWORD,asset-cdn", loon_cdn)
         self.assertIn("DOMAIN-WILDCARD,cdn*.example", loon_cdn)
+        self.assertIn(r"URL-REGEX,^http://(.+)\.example/assets", loon_cdn)
         self.assertEqual(loon_cdn.count("DOMAIN,assets.example"), 1)
-
-        loon_download = outputs[Path("Rules/Loon/SKK/Download.list")]
-        self.assertIn(r"URL-REGEX,^http://(.+)\.example/files", loon_download)
 
     def test_outputs_record_upstream_sources_and_agpl_license(self):
         updater = load_updater()
@@ -116,7 +106,7 @@ class SkkRuleUpdaterTests(unittest.TestCase):
     def test_invalid_source_does_not_overwrite_existing_outputs(self):
         updater = load_updater()
         sources = sample_sources()
-        sources["download_domainset"] = skk_source("not a domain")
+        sources["cdn_domainset"] = skk_source("not a domain")
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -135,9 +125,7 @@ class SkkRuleUpdaterTests(unittest.TestCase):
         updater = load_updater()
         expected = {
             ROOT / "Rules" / "QuantumultX" / "SKK" / "CDN.list": 4000,
-            ROOT / "Rules" / "QuantumultX" / "SKK" / "Download.list": 1500,
             ROOT / "Rules" / "Loon" / "SKK" / "CDN.list": 4000,
-            ROOT / "Rules" / "Loon" / "SKK" / "Download.list": 1500,
         }
 
         for path, minimum in expected.items():
@@ -159,9 +147,7 @@ class SkkRuleUpdaterTests(unittest.TestCase):
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("python3 tools/update_skk_rules.py", workflow)
         self.assertIn("Rules/QuantumultX/SKK/CDN.list", workflow)
-        self.assertIn("Rules/QuantumultX/SKK/Download.list", workflow)
         self.assertIn("Rules/Loon/SKK/CDN.list", workflow)
-        self.assertIn("Rules/Loon/SKK/Download.list", workflow)
         self.assertNotIn("git add Configs", workflow)
         self.assertNotIn("git add .", workflow)
 

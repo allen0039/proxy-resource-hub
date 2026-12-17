@@ -14,7 +14,7 @@ REGIONAL_POLICY_FILES = {
     "美国节点": "us",
     "日本节点": "jp",
     "新加坡节点": "sg",
-    "德国节点": "de",
+    "欧洲节点": "eu",
 }
 ALLENRULE_SOURCE_FILES = {
     "DIRECT": "direct",
@@ -22,9 +22,9 @@ ALLENRULE_SOURCE_FILES = {
     "美国节点": "us",
     "日本节点": "jp",
     "新加坡节点": "sg",
-    "德国节点": "de",
+    "欧洲节点": "eu",
 }
-RETIRED_REGIONAL_SLUGS = ("hk-auto", "us-auto", "jp-auto", "sg-auto")
+RETIRED_REGIONAL_SLUGS = ("hk-auto", "us-auto", "jp-auto", "sg-auto", "de")
 QX_CUSTOM_TYPES = {
     "DOMAIN": "host",
     "DOMAIN-SUFFIX": "host-suffix",
@@ -531,10 +531,15 @@ class RuleGeneratorTests(unittest.TestCase):
             ),
         )
 
-    def test_retired_rule_directories_are_not_generated(self):
+    def test_retired_rule_directories_are_not_generated_or_published(self):
         outputs = load_generator().build_outputs(ROOT)
         self.assertFalse(any({"Personal", "Regional"}.intersection(path.parts)
                              for path in outputs))
+        for retired in ("Personal", "Regional"):
+            self.assertFalse(any(path.is_file() for path in (ROOT / "Rules").glob(f"*/{retired}/**/*")))
+
+    def test_european_source_keeps_nodeseek(self):
+        self.assertIn(("DOMAIN-SUFFIX", "nodeseek.com", "欧洲节点"), source_rules("欧洲节点"))
 
     def test_ai_priority_domains_are_generated_for_every_client(self):
         generator = load_generator()

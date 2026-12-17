@@ -16,28 +16,14 @@ MAX_SOURCE_BYTES = 8 * 1024 * 1024
 
 SOURCE_SPECS = {
     "cdn_domainset": {
-        "ruleset": "CDN",
         "kind": "domainset",
         "url": "https://ruleset.skk.moe/List/domainset/cdn.conf",
         "minimum": 4000,
     },
     "cdn_non_ip": {
-        "ruleset": "CDN",
         "kind": "non_ip",
         "url": "https://ruleset.skk.moe/List/non_ip/cdn.conf",
         "minimum": 50,
-    },
-    "download_domainset": {
-        "ruleset": "Download",
-        "kind": "domainset",
-        "url": "https://ruleset.skk.moe/List/domainset/download.conf",
-        "minimum": 1500,
-    },
-    "download_non_ip": {
-        "ruleset": "Download",
-        "kind": "non_ip",
-        "url": "https://ruleset.skk.moe/List/non_ip/download.conf",
-        "minimum": 5,
     },
 }
 
@@ -45,13 +31,8 @@ MINIMUM_COUNTS = {
     key: int(spec["minimum"]) for key, spec in SOURCE_SPECS.items()
 }
 OUTPUT_SPECS = {
-    Path("Rules/QuantumultX/SKK/CDN.list"): ("quantumultx", "CDN"),
-    Path("Rules/QuantumultX/SKK/Download.list"): (
-        "quantumultx",
-        "Download",
-    ),
-    Path("Rules/Loon/SKK/CDN.list"): ("loon", "CDN"),
-    Path("Rules/Loon/SKK/Download.list"): ("loon", "Download"),
+    Path("Rules/QuantumultX/SKK/CDN.list"): "quantumultx",
+    Path("Rules/Loon/SKK/CDN.list"): "loon",
 }
 
 DOMAIN_RE = re.compile(
@@ -214,20 +195,12 @@ def build_outputs(
             )
         parsed[key] = rules
 
-    merged: dict[str, tuple[list[Rule], tuple[str, str]]] = {}
-    for ruleset in ("CDN", "Download"):
-        prefix = ruleset.casefold()
-        source_keys = (f"{prefix}_domainset", f"{prefix}_non_ip")
-        rules = _deduplicate(parsed[source_keys[0]] + parsed[source_keys[1]])
-        merged[ruleset] = (rules, source_keys)
-
-    outputs: dict[Path, str] = {}
-    for path, (client, ruleset) in OUTPUT_SPECS.items():
-        rules, source_keys = merged[ruleset]
-        outputs[path] = _render(
-            rules, client, ruleset, source_keys, last_updated
-        )
-    return outputs
+    source_keys = ("cdn_domainset", "cdn_non_ip")
+    rules = _deduplicate(parsed[source_keys[0]] + parsed[source_keys[1]])
+    return {
+        path: _render(rules, client, "CDN", source_keys, last_updated)
+        for path, client in OUTPUT_SPECS.items()
+    }
 
 
 def fetch_sources() -> dict[str, str]:
@@ -267,7 +240,7 @@ def sync_outputs(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Convert SKK CDN and Download rules for Quantumult X and Loon."
+        description="Convert SKK CDN rules for Quantumult X and Loon."
     )
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()

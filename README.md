@@ -61,7 +61,7 @@ Surge Mac 使用原生 `Tailnet` 配置；Quantumult X、Loon 和 Egern 模板�
 ## 规则订阅地址
 
 以下规则由 `Rules/Source/allenrules/` 中的源文件生成，源文件是唯一维护入口。
-源文件包括 `Rules/Source/allenrules/direct.list`、`Rules/Source/allenrules/hk.list`、`Rules/Source/allenrules/us.list`、`Rules/Source/allenrules/jp.list`、`Rules/Source/allenrules/sg.list` 和 `Rules/Source/allenrules/de.list`。
+源文件包括 `Rules/Source/allenrules/direct.list`、`Rules/Source/allenrules/hk.list`、`Rules/Source/allenrules/us.list`、`Rules/Source/allenrules/jp.list`、`Rules/Source/allenrules/sg.list` 和 `Rules/Source/allenrules/eu.list`。
 
 | 规则 | Mihomo | Surge | Quantumult X | Loon |
 | --- | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ Surge Mac 使用原生 `Tailnet` 配置；Quantumult X、Loon 和 Egern 模板�
 | 美国节点 | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/us.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Surge/Custom/us.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/QuantumultX/Custom/us.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/us.list) |
 | 日本节点 | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/jp.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Surge/Custom/jp.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/QuantumultX/Custom/jp.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/jp.list) |
 | 新加坡节点 | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/sg.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Surge/Custom/sg.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/QuantumultX/Custom/sg.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/sg.list) |
-| 德国节点 | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/de.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Surge/Custom/de.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/QuantumultX/Custom/de.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/de.list) |
+| 欧洲节点 | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/eu.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Surge/Custom/eu.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/QuantumultX/Custom/eu.list) | [订阅](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/eu.list) |
 
 UU 远程规则源为 `Rules/Source/allenrules/uuyuancheng.list`，对应生成结果 [Surge](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Surge/Custom/uuyuancheng.list) 和 [Loon](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/uuyuancheng.list)。生成结果，禁止手动编辑。
 
@@ -97,7 +97,7 @@ python3 tools/sanitize_tool_configs.py \
 
 - 自定义直连、五个地区以及域名类规则覆盖五类客户端；UU 进程规则只生成给已订阅它的 Surge 和 Loon。私有域名仅在本地配置，不要提交。
 - `Update SKK rules` 定时更新第三方派生规则；直接引用第三方的规则由上游维护。`Rules/Apple/PrivateRelay.list` 是直接订阅的独立规则，不经过转换。
-- 旧配置如仍引用 `Regional`，请改用对应的 `Custom` 地址，并移除旧的 `Personal` 占位订阅后重新加载。日常更新规则源不必重新导入配置。Actions 成功后，客户端按各自的刷新周期拉取，也可手动更新远程规则。若动作失败，查看失败步骤；修正源文件后重新提交，或从 Actions 手动运行 `Sync generated rules`。同步也会每天补跑一次。
+- 欧洲分流订阅已从 `Custom/de` 更名为 `Custom/eu`；旧的 `Regional` 和 `Personal` 地址已下线。日常更新规则源不必重新导入配置。Actions 成功后，客户端按各自的刷新周期拉取，也可手动更新远程规则。若动作失败，查看失败步骤；修正源文件后重新提交，或从 Actions 手动运行 `Sync generated rules`。同步也会每天补跑一次。
 
 本地可运行：
 

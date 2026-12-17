@@ -57,7 +57,7 @@ class EgernRuleUpdaterTests(unittest.TestCase):
             ),
             "sample",
         )
-        content = updater.render_egern(rules, ("google",))
+        content = updater.render_egern(rules, ("sony",))
         parsed = yaml.safe_load(content)
 
         self.assertEqual(["exact.example"], parsed["domain_set"])
@@ -92,7 +92,7 @@ class EgernRuleUpdaterTests(unittest.TestCase):
             body = ".example.com" if kind == "domainset" else "DOMAIN,example.com"
             marker = "CC BY-SA 2.0" if license_id == "CC-BY-SA-2.0" else "AGPL 3.0"
             sources[key] = skk_source(body, license_marker=marker) if license_id else body + "\n"
-        sources["google"] = "UNKNOWN,broken\n"
+        sources["sony"] = "UNKNOWN,broken\n"
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -108,21 +108,13 @@ class EgernRuleUpdaterTests(unittest.TestCase):
         paths = {path.as_posix() for path in updater.OUTPUT_SPECS}
         expected = {
             "Rules/Egern/SKK/AI.yaml",
-            "Rules/Egern/SKK/Reject.yaml",
             "Rules/Egern/SKK/LAN.yaml",
-            "Rules/Egern/SKK/Domestic.yaml",
             "Rules/Egern/SKK/AppleCN.yaml",
             "Rules/Egern/SKK/MicrosoftCDN.yaml",
-            "Rules/Egern/SKK/Stream.yaml",
             "Rules/Egern/SKK/CDN.yaml",
-            "Rules/Egern/Google/Google.yaml",
             "Rules/Egern/Games/Sony.yaml",
-            "Rules/Egern/Media/GlobalMedia.yaml",
-            "Rules/Egern/AI/AIGC.yaml",
-            "Rules/Egern/Media/ChinaMedia.yaml",
             "Rules/Egern/Services/ChinaTelecom.yaml",
             "Rules/Egern/Services/Docker.yaml",
-            "Rules/Egern/Services/Speedtest.yaml",
             "Rules/Egern/Social/Threads.yaml",
             "Rules/Egern/Social/WhatsApp.yaml",
         }

@@ -639,7 +639,7 @@ rules:
   - RULE-SET,custom_us,美国节点
   - RULE-SET,custom_jp,日本节点
   - RULE-SET,custom_sg,新加坡节点
-  - RULE-SET,custom_de,欧洲节点
+  - RULE-SET,custom_eu,欧洲节点
   - RULE-SET,custom_direct,DIRECT
   - RULE-SET,direct-ai,DIRECT
   - RULE-SET,pt_domain,日本节点
@@ -755,12 +755,12 @@ rule-providers:
     behavior: classical
     format: text
     url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/sg.list
-  custom_de:
+  custom_eu:
     type: http
     interval: 86400
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/de.list
+    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/eu.list
   custom_direct:
     type: http
     interval: 86400

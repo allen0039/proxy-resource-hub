@@ -34,9 +34,7 @@ jobs:
         run: |
           git add -- \
             Rules/QuantumultX/SKK/CDN.list \
-            Rules/QuantumultX/SKK/Download.list \
             Rules/Loon/SKK/CDN.list \
-            Rules/Loon/SKK/Download.list \
             Rules/Egern
           git diff --cached --check
           python3 tools/check_public_privacy.py --staged

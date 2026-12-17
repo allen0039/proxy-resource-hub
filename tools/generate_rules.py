@@ -25,7 +25,7 @@ CUSTOM_SOURCE_SPECS = (
     ("us", "美国节点", "Custom", "us"),
     ("jp", "日本节点", "Custom", "jp"),
     ("sg", "新加坡节点", "Custom", "sg"),
-    ("de", "德国节点", "Custom", "de"),
+    ("eu", "欧洲节点", "Custom", "eu"),
 )
 PROCESS_RULESET_SPECS = (
     ("uuyuancheng", "Custom", ("Surge", "Loon")),
