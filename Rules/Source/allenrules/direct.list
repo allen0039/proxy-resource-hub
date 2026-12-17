@@ -4,6 +4,7 @@ DOMAIN,qbittorrent-nox
 DOMAIN-SUFFIX,ui.com
 
 # 基础设施与网络诊断
+DOMAIN-SUFFIX,console.po0.io
 DOMAIN-SUFFIX,digitalocean.com
 DOMAIN-SUFFIX,dyndns.com
 DOMAIN-SUFFIX,whatismyip.akamai.com
@@ -29,3 +30,4 @@ DOMAIN-SUFFIX,v4.plex.tv
 # Steam 游戏下载
 DOMAIN-SUFFIX,steamcontent.com
 DOMAIN,steampipe.akamaized.net
+
