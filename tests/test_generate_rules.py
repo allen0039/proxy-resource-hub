@@ -560,6 +560,15 @@ class RuleGeneratorTests(unittest.TestCase):
                     else:
                         self.assertIn(f"DOMAIN-SUFFIX,{domain}", content)
 
+    def test_deepseek_is_only_in_direct_ai_rules(self):
+        outputs = load_generator().build_outputs(ROOT)
+        for client in (*REGIONAL_CLIENTS, "Egern"):
+            with self.subTest(client=client):
+                directory = ROOT / "Rules" / client / "AI"
+                extension = "yaml" if client == "Egern" else "list"
+                self.assertNotIn("deepseek.com", outputs[directory / f"ai.{extension}"])
+                self.assertIn("deepseek.com", outputs[directory / f"direct-ai.{extension}"])
+
     def test_gemini_domains_are_generated_only_into_google_rules(self):
         generator = load_generator()
         outputs = generator.build_outputs(ROOT)

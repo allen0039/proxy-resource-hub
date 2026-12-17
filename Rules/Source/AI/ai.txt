@@ -10,9 +10,6 @@ openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
 anthropic.com
 claude.ai
 
-# DeepSeek 服务
-deepseek.com
-
 # Google AI / Gemini 由 Google 策略组处理，不放入通用 AI 规则。
 
 # Cloudflare AI 服务

@@ -9,7 +9,6 @@ domain_suffix_set:
   - "openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net"
   - "anthropic.com"
   - "claude.ai"
-  - "deepseek.com"
   - "gateway.ai.cloudflare.com"
   - "copilot.microsoft.com"
   - "copilot.cloud.microsoft"
