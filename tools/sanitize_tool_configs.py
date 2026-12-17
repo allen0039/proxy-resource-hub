@@ -1159,11 +1159,13 @@ def apply_privacy_policy(filename: str, text: str, policy: dict[str, list[str]])
     return normalize_text(text)
 
 
-def public_template_notes(text: str) -> str:
+def public_template_notes(filename: str, text: str) -> str:
     notes = [
         "# 公开模板：请填写自己的订阅，并在本机配置认证信息。",
         "# 私人设备、服务域名与地址应仅保存在本地副本中。",
     ]
+    if filename == "mihomo_allen.yaml":
+        notes = ["# 导入前：在本地副本填写 `订阅一` 的 `url`，并替换 `secret: CHANGE_ME`。不要分享填写后的文件。"]
     lines = text.splitlines()
     for note in reversed(notes):
         if note not in lines:
@@ -1203,7 +1205,7 @@ def generate(
             sanitizers[source_name](drop_local_only_blocks(source_path.read_text(encoding="utf-8"))),
             policy,
         )
-        outputs[output_name] = public_template_notes(outputs[output_name])
+        outputs[output_name] = public_template_notes(output_name, outputs[output_name])
     if only is None:
         validate_sanitized_outputs(outputs)
     else:

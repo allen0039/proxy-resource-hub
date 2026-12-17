@@ -1,14 +1,10 @@
-## 订阅提供商：节点先在这里汇总，再由“全部节点”统一引用
-# 公开模板：请填写自己的订阅，并在本机配置认证信息。
-# 私人设备、服务域名与地址应仅保存在本地副本中。
-# Tailscale 默认关闭，只需导入这一份 Mihomo 配置。
-# 开启：使用支持 tailscale 出口的 Mihomo 内核，取消下方完整 proxies 示例块的注释，
-# 保留 YAML 缩进，将 auth-key 的 CHANGE_ME 替换为自己的密钥，或保持该行注释以使用交互登录。
-# 已登录的设备可保留原 state-dir 和 hostname。再取消 dns.nameserver-policy 中 +.ts.net
-# 映射和 rules 中 DOMAIN-SUFFIX,ts.net,Tailscale 的注释，无须手动选择策略组。
-# 重新载入后，用已启用 MagicDNS 的设备完整域名（*.ts.net）验证。首次连接超时可稍后重试。
-# 要关闭，将以上三处重新注释后重新载入；保留原有直连规则。
-# 如需按 IP 访问，请在可选规则区添加自己的 Tailnet IPv4 或已批准的子网路由，仅保存在本地。
+# Allen 维护 - Mihomo 配置
+# 导入前：在本地副本填写 `订阅一` 的 `url`，并替换 `secret: CHANGE_ME`。不要分享填写后的文件。
+# Tailscale 默认关闭；不用就保持原样。开启前请确认内核支持 Tailscale。
+# 1. 取消 `proxies` 示例块的注释，保留缩进。填写 `auth-key`，或保留该行注释并按日志链接登录。
+# 2. 取消 `dns.nameserver-policy` 里的 `+.ts.net` 和 `rules` 里的 `DOMAIN-SUFFIX,ts.net,Tailscale` 注释。
+# 3. 重新载入配置，用设备的完整 MagicDNS 域名（*.ts.net）验证。
+# 要关闭：重新注释出口、DNS 和分流规则，再重新载入。
 
 proxy-providers:
   订阅一:

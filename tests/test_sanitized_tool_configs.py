@@ -858,7 +858,7 @@ default_proxy_group: Proxy
             "surge_mac_allen.conf": "# Allen 维护 - Surge Mac 配置",
             "loon_allen.lcf": "# Allen 维护 - Loon 配置",
             "quantumultx_allen.conf": "# Allen 维护 - Quantumult X 配置",
-            "mihomo_allen.yaml": "## 订阅提供商：节点先在这里汇总，再由“全部节点”统一引用",
+            "mihomo_allen.yaml": "# Allen 维护 - Mihomo 配置",
         }
 
         for name, title in titles.items():
