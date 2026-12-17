@@ -469,7 +469,7 @@ def _disable_mihomo_secondary_providers(text: str) -> str:
         output[insertion:insertion] = slots
 
     for line in lines:
-        if line and not line.startswith((" ", "\t", "#")):
+        if line == "# proxies:" or (line and not line.startswith((" ", "\t", "#"))):
             if in_providers:
                 add_missing_slots()
             in_providers = line.strip() == "proxy-providers:"
