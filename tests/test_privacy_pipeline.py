@@ -103,6 +103,20 @@ rule-providers: {{}}
         for private_value in ("private-device", "/private/path", "FAKE_AUTH_KEY"):
             self.assertNotIn(private_value, output)
 
+    def test_mihomo_public_home_subnet_is_an_inactive_example(self):
+        template = (ROOT / "Configs/tool_config/mihomo_allen.yaml").read_text()
+        example = "IP-CIDR,192.168.0.0/24,DIRECT,no-resolve"
+        private_rule = "IP-CIDR,192.168.123.0/24,DIRECT,no-resolve"
+        self.assertIn(f"  # - {example}\n", template)
+        source = template.replace(
+            f"  # - {example}\n",
+            f"  # - {example}\n  # LOCAL_ONLY_BEGIN\n  - {private_rule}\n  # LOCAL_ONLY_END\n",
+        )
+        output = sanitizer.sanitize_mihomo(sanitizer.drop_local_only_blocks(source))
+        self.assertIn(f"  # - {example}\n", output)
+        self.assertNotIn(private_rule, output)
+        self.assertNotIn(example, yaml.safe_load(output)["rules"])
+
     def test_surge_iphone_preserves_only_safe_tailscale_examples(self):
         template = (ROOT / "Configs/tool_config/surge_iphone_allen.conf").read_text()
         source = template.replace("\n[Proxy]\n", "\n[Proxy]\n# hostname = private-host\n")
