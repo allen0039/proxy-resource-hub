@@ -24,6 +24,7 @@ CONFIG_NAMES = set(OUTPUT_NAMES.values())
 SUBSCRIPTION_URL_PLACEHOLDER = "获取到的订阅链接"
 SUBSCRIPTION_NAMES = ("订阅一", "订阅二", "订阅三", "订阅四")
 DEFAULT_SUBSCRIPTION_NAME = SUBSCRIPTION_NAMES[0]
+MIHOMO_PUBLIC_CONTROLLER_SECRET = "mihomo"
 
 URL_RE = re.compile(r"https?://[^,\s\"']+")
 POLICY_PATH_RE = re.compile(r"(policy-path\s*=\s*)([^,\s]+)")
@@ -592,7 +593,9 @@ def _sanitize_mihomo_proxy_scalars(text: str) -> str:
                         field = next(field for field, _ in group.value if field.value == "include-all")
                         replace(include_all, "true\n" + " " * field.start_mark.column + "empty-fallback: DIRECT")
         walk(value, key.value == "proxies")
-        if _is_mihomo_credential_key(key.value.casefold()):
+        if key.value == "secret":
+            replace(value, MIHOMO_PUBLIC_CONTROLLER_SECRET)
+        elif _is_mihomo_credential_key(key.value.casefold()):
             replace(value, "CHANGE_ME")
         if key.value in {"authentication", "users"}:
             replace(value, "[]")
@@ -923,9 +926,9 @@ def _validate_mihomo(filename: str, text: str) -> None:
             for nested in value:
                 reject_private_fields(nested, proxy)
 
-    reject_private_fields(parsed)
+    reject_private_fields({key: value for key, value in parsed.items() if key != "secret"})
     reject_private_fields(proxies, True)
-    if parsed.get("secret") != "CHANGE_ME":
+    if parsed.get("secret") != MIHOMO_PUBLIC_CONTROLLER_SECRET:
         raise SanitizationError(f"{filename}: controller secret is not sanitized")
 
     group_names = [
@@ -1165,7 +1168,7 @@ def public_template_notes(filename: str, text: str) -> str:
         "# 私人设备、服务域名与地址应仅保存在本地副本中。",
     ]
     if filename == "mihomo_allen.yaml":
-        notes = ["# 导入前：在本地副本填写 `订阅一` 的 `url`，并替换 `secret: CHANGE_ME`。不要分享填写后的文件。"]
+        notes = ["# 导入前：在本地副本填写 `订阅一` 的 `url`。不要分享填写后的文件。"]
     lines = text.splitlines()
     for note in reversed(notes):
         if note not in lines:

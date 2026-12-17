@@ -477,7 +477,7 @@ rule-providers:
         self.assertEqual(["订阅一"], list(parsed["proxy-providers"]))
         self.assertEqual(["订阅一"], parsed["proxy-groups"][0]["use"])
         self.assertIn('#  订阅二: {url: "获取到的订阅链接", type: http}', result)
-        self.assertEqual("CHANGE_ME", parsed["secret"])
+        self.assertEqual("mihomo", parsed["secret"])
         self.assertEqual("example.com", parsed["proxies"][0]["server"])
         self.assertIn(PUBLIC_RULE_URL, result)
 

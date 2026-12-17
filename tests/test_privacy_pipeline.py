@@ -53,6 +53,18 @@ rule-providers: {{}}
         with self.assertRaises(sanitizer.SanitizationError):
             sanitizer.validate_client_structure("mihomo_allen.yaml", yaml.safe_dump(parsed))
 
+    def test_mihomo_public_controller_uses_example_secret_without_changing_listener(self):
+        source = self.source("[]") + "external-controller: 0.0.0.0:9090\n"
+        output = sanitizer.sanitize_mihomo(source)
+        sanitizer.validate_client_structure("mihomo_allen.yaml", output)
+        self.assertNotIn("FAKE_PASSWORD", output)
+        parsed = yaml.safe_load(output)
+        self.assertEqual("mihomo", parsed["secret"])
+        self.assertEqual("0.0.0.0:9090", parsed["external-controller"])
+        parsed["secret"] = "FAKE_PASSWORD"
+        with self.assertRaises(sanitizer.SanitizationError):
+            sanitizer.validate_client_structure("mihomo_allen.yaml", yaml.safe_dump(parsed))
+
     def test_aliases_are_sanitized_without_disclosing_source_exceptions(self):
         text = self.source("[{name: Node, type: trojan, server: node.invalid, password: *password}]")
         text = "shared-password: &password FAKE_PASSWORD\n" + text
