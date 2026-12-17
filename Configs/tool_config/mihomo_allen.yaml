@@ -1,6 +1,15 @@
 ## 订阅提供商：节点先在这里汇总，再由“全部节点”统一引用
 # 公开模板：请填写自己的订阅，并在本机配置认证信息。
 # 私人设备、服务域名与地址应仅保存在本地副本中。
+# Tailscale 默认关闭，只需导入这一份 Mihomo 配置。
+# 开启：使用支持 tailscale 出口的 Mihomo 内核，取消下方完整 proxies 示例块的注释，
+# 保留 YAML 缩进，将 auth-key 的 CHANGE_ME 替换为自己的密钥，或保持该行注释以使用交互登录。
+# 已登录的设备可保留原 state-dir 和 hostname。再取消 dns.nameserver-policy 中 +.ts.net
+# 映射和 rules 中 DOMAIN-SUFFIX,ts.net,Tailscale 的注释，无须手动选择策略组。
+# 重新载入后，用已启用 MagicDNS 的设备完整域名（*.ts.net）验证。首次连接超时可稍后重试。
+# 要关闭，将以上三处重新注释后重新载入；保留原有直连规则。
+# 如需按 IP 访问，请在可选规则区添加自己的 Tailnet IPv4 或已批准的子网路由，仅保存在本地。
+
 proxy-providers:
   订阅一:
     url: "获取到的订阅链接"
@@ -33,16 +42,16 @@ proxy-providers:
 #    interval: 21600
 #    proxy: DIRECT
 ## 本地固定出口，不参与地区节点策略组
-proxies:
-  - name: Tailscale
-    type: tailscale
-    hostname: mihomo-device
-    state-dir: ./tailscale-state
-    ephemeral: false
-    udp: true
-    accept-routes: true
-    ip-version: ipv4-prefer
-    auth-key: CHANGE_ME
+# proxies:
+#   - name: Tailscale
+#     type: tailscale
+#     hostname: mihomo-device
+#     state-dir: ./tailscale-state
+#     ephemeral: false
+#     udp: true
+#     accept-routes: true
+#     ip-version: ipv4-prefer
+#     auth-key: CHANGE_ME
 global-ua: clash.meta
 port: 7890
 socks-port: 7891
@@ -145,7 +154,7 @@ dns:
     - 223.5.5.5
     - 223.6.6.6
   nameserver-policy:
-    +.ts.net: ts://Tailscale
+    # +.ts.net: ts://Tailscale
     +.lan: system
     +.local: system
     router.asus.com: system
@@ -607,7 +616,7 @@ proxy-groups:
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png
 ## 分流规则
 rules:
-  - DOMAIN-SUFFIX,ts.net,Tailscale
+  # - DOMAIN-SUFFIX,ts.net,Tailscale
   - DOMAIN-SUFFIX,tailscale.com,DIRECT
   - DOMAIN-SUFFIX,api.flyapi.tech,美国节点
   - DOMAIN-SUFFIX,nodeseek.com,日本节点

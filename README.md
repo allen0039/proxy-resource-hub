@@ -9,14 +9,14 @@
 
 ## 配置文件
 
-| 客户端 | 启用 Tailscale | 不启用 Tailscale | 说明 |
-| --- | --- | --- | --- |
-| Mihomo / Clash Meta / OpenClash | [mihomo_allen.yaml](Configs/tool_config/mihomo_allen.yaml) | [mihomo_allen_no-tailscale.yaml](Configs/tool_config/mihomo_allen_no-tailscale.yaml) | YAML；Android 可使用 FlClash、Clash Verge Rev 等客户端 |
-| Surge for iPhone / iPad | 同一份配置，按注释开启 | [surge_iphone_allen.conf](Configs/tool_config/surge_iphone_allen.conf) | 默认关闭 Tailscale |
-| Surge for Mac | [surge_mac_allen.conf](Configs/tool_config/surge_mac_allen.conf) | — | 使用 Surge 原生 `Tailnet` |
-| Quantumult X | [quantumultx_allen.conf](Configs/tool_config/quantumultx_allen.conf) | — | 不写入伪造 Tailscale 字段 |
-| Loon | [loon_allen.lcf](Configs/tool_config/loon_allen.lcf) | — | 使用系统 Tailscale 或其他兼容方案 |
-| Egern | [egern_byallen.yaml](Configs/tool_config/egern_byallen.yaml) | — | 使用系统 Tailscale 或其他兼容方案 |
+| 客户端 | 配置文件 | 说明 |
+| --- | --- | --- |
+| Mihomo / Clash Meta / OpenClash | [mihomo_allen.yaml](Configs/tool_config/mihomo_allen.yaml) | 默认关闭 Tailscale，按注释开启 |
+| Surge for iPhone / iPad | [surge_iphone_allen.conf](Configs/tool_config/surge_iphone_allen.conf) | 默认关闭 Tailscale，按注释开启 |
+| Surge for Mac | [surge_mac_allen.conf](Configs/tool_config/surge_mac_allen.conf) | 使用 Surge 原生 `Tailnet` |
+| Quantumult X | [quantumultx_allen.conf](Configs/tool_config/quantumultx_allen.conf) | 不包含内置 Tailscale 配置 |
+| Loon | [loon_allen.lcf](Configs/tool_config/loon_allen.lcf) | 使用系统 Tailscale 或其他兼容方案 |
+| Egern | [egern_byallen.yaml](Configs/tool_config/egern_byallen.yaml) | 使用系统 Tailscale 或其他兼容方案 |
 
 每个文件均提供 [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/)。Raw 地址用于下载模板，不建议直接作为远程配置长期使用。
 
@@ -30,13 +30,13 @@
 
 ### Mihomo Tailscale
 
-启用版保留内置 `type: tailscale` 出口，不再使用单独的策略组。首次使用前：
+`mihomo_allen.yaml` 是唯一模板，Tailscale 默认关闭。使用支持 `type: tailscale` 的 Mihomo 内核时，可在自己的副本按文件头说明开启：
 
-- 将 `auth-key: CHANGE_ME` 换成自己的短期或受限密钥；
-- 按需修改 `hostname` 和 `state-dir`；
-- `ts.net` 规则会直接使用 `Tailscale` 出口，无须在策略页选择。
+1. 取消 `proxies` 中整个 Tailscale 示例块的注释，保留 YAML 缩进，并填写自己的 `auth-key`。
+2. 取消 `dns.nameserver-policy` 的 `+.ts.net` 映射和 `rules` 中 `DOMAIN-SUFFIX,ts.net,Tailscale` 的注释。
+3. 重新载入，用设备的完整 `*.ts.net` 域名验证，无须在策略页选择。关闭时重新注释这三处并重新载入。
 
-无 Tailscale 需求请直接使用 `mihomo_allen_no-tailscale.yaml`。Mihomo 安卓端对内置 Tailscale 出口的延迟测速支持取决于内核版本，测速失败不等于连接不可用，应通过实际访问 Tailscale 设备验证。
+Mihomo 安卓端对内置 Tailscale 出口的延迟测速支持取决于内核版本，测速失败不等于连接不可用，应通过实际访问 Tailscale 设备验证。
 
 ### Surge iPhone Tailscale
 

@@ -19,7 +19,6 @@ OUTPUT_NAMES = {
     "Surge-iPhone.conf": "surge_iphone_allen.conf",
     "quantumult_byallen.conf": "quantumultx_allen.conf",
     "allenloon.lcf": "loon_allen.lcf",
-    "mihomo_byallen_no-tailscale.yaml": "mihomo_allen_no-tailscale.yaml",
 }
 CONFIG_NAMES = set(OUTPUT_NAMES.values())
 SUBSCRIPTION_URL_PLACEHOLDER = "获取到的订阅链接"
@@ -604,6 +603,8 @@ def _sanitize_mihomo_proxy_scalars(text: str) -> str:
 
 def sanitize_mihomo(text: str) -> str:
     normalized = normalize_text(_sanitize_commented_credentials(text))
+    for field, placeholder in (("hostname", "mihomo-device"), ("state-dir", "./tailscale-state")):
+        normalized = re.sub(rf"(?m)^(\s*#\s+{field}:)[ \t]*.*$", rf"\1 {placeholder}", normalized)
     sanitized = _sanitize_mihomo_proxy_scalars(normalized)
     document = yaml.compose(sanitized)
     key, providers = next((key, value) for key, value in document.value if key.value == "proxy-providers")
@@ -1096,7 +1097,7 @@ def validate_common_patterns(filename: str, text: str) -> None:
 
 
 def validate_client_structure(filename: str, text: str) -> None:
-    if filename in {"mihomo_allen.yaml", "mihomo_allen_no-tailscale.yaml"}:
+    if filename == "mihomo_allen.yaml":
         _validate_mihomo(filename, text)
     elif filename == "egern_byallen.yaml":
         _validate_egern(filename, text)
@@ -1158,13 +1159,11 @@ def apply_privacy_policy(filename: str, text: str, policy: dict[str, list[str]])
     return normalize_text(text)
 
 
-def public_template_notes(filename: str, text: str) -> str:
+def public_template_notes(text: str) -> str:
     notes = [
         "# 公开模板：请填写自己的订阅，并在本机配置认证信息。",
         "# 私人设备、服务域名与地址应仅保存在本地副本中。",
     ]
-    if "_no-tailscale" in filename:
-        notes.append("# 此版本不包含 Tailscale 出口；需要时请选择启用版。")
     lines = text.splitlines()
     for note in reversed(notes):
         if note not in lines:
@@ -1190,7 +1189,6 @@ def generate(
         "allenloon.lcf": sanitize_loon,
         "mihomo_byallen.yaml": sanitize_mihomo,
         "egern_byallen.yaml": sanitize_egern,
-        "mihomo_byallen_no-tailscale.yaml": sanitize_mihomo,
     }
     policy = load_privacy_policy(source_dir, privacy_file)
     outputs: dict[str, str] = {}
@@ -1205,7 +1203,7 @@ def generate(
             sanitizers[source_name](drop_local_only_blocks(source_path.read_text(encoding="utf-8"))),
             policy,
         )
-        outputs[output_name] = public_template_notes(output_name, outputs[output_name])
+        outputs[output_name] = public_template_notes(outputs[output_name])
     if only is None:
         validate_sanitized_outputs(outputs)
     else:

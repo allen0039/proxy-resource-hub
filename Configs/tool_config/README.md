@@ -1,6 +1,6 @@
 # 新手配置使用指南
 
-这里提供 Mihomo、Surge、Quantumult X、Loon 和 Egern 的八份完整配置模板，包含两份无 Tailscale 变体。
+这里提供 Mihomo、Surge、Quantumult X、Loon 和 Egern 的六份完整配置模板。Mihomo 和 Surge iPhone 均默认关闭 Tailscale，可按各自配置的注释开启。
 
 > [!IMPORTANT]
 > 这些是公开脱敏模板，里面没有真实节点。必须先下载到本地，把 `获取到的订阅链接` 替换成自己的机场订阅，才能正常使用。
@@ -44,7 +44,7 @@ App Store 链接指向应用官方商店页面。部分应用可能未在所有�
 
 不要直接把本页或 Raw 地址当成远程配置订阅。公开模板需要填写私人信息，应该作为本地配置使用。
 
-八份公开模板默认启用由六个源文件派生的六条远程规则订阅。
+六份公开模板默认启用由六个源文件派生的六条远程规则订阅。
 
 | 客户端 | 自定义远程规则已接入 |
 | --- | --- |
@@ -63,7 +63,6 @@ App Store 链接指向应用官方商店页面。部分应用可能未在所有�
 | 你使用的客户端 | 下载文件 | 格式 |
 | --- | --- | --- |
 | Mihomo、Clash Meta、OpenClash | [mihomo_allen.yaml](mihomo_allen.yaml) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/mihomo_allen.yaml) | YAML |
-| Mihomo（无 Tailscale） | [mihomo_allen_no-tailscale.yaml](mihomo_allen_no-tailscale.yaml) | YAML |
 | Surge for Mac | [surge_mac_allen.conf](surge_mac_allen.conf) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/surge_mac_allen.conf) | Surge 配置 |
 | Surge for iPhone（Tailscale 默认关闭） | [surge_iphone_allen.conf](surge_iphone_allen.conf) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/surge_iphone_allen.conf) | Surge 配置 |
 | Quantumult X | [quantumultx_allen.conf](quantumultx_allen.conf) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/quantumultx_allen.conf) | Quantumult X 配置 |
@@ -84,7 +83,7 @@ App Store 链接指向应用官方商店页面。部分应用可能未在所有�
 
 ### 第二步：填写机场订阅
 
-八份模板默认只启用 `订阅一`；`订阅二`、`订阅三` 和 `订阅四` 作为停用的预留项。首次使用只需填写 `订阅一`。
+六份模板默认只启用 `订阅一`；`订阅二`、`订阅三` 和 `订阅四` 作为停用的预留项。首次使用只需填写 `订阅一`。
 
 | 客户端 | 搜索位置 | 需要修改的内容 |
 | --- | --- | --- |

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -62,13 +63,45 @@ rule-providers: {{}}
         with self.assertRaises(sanitizer.SanitizationError):
             sanitizer.sanitize_mihomo("proxy-providers: [\nprivate-secret")
 
-    def test_all_seven_outputs_are_validated(self):
+    def test_all_six_outputs_are_validated(self):
         outputs = {
             name: (ROOT / "Configs/tool_config" / name).read_text()
             for name in sanitizer.CONFIG_NAMES
         }
-        self.assertEqual(7, len(outputs))
+        self.assertEqual(6, len(outputs))
         sanitizer.validate_sanitized_outputs(outputs)
+
+    def test_mihomo_tailscale_is_off_by_default_and_the_example_can_be_enabled(self):
+        template = (ROOT / "Configs/tool_config/mihomo_allen.yaml").read_text()
+        default = yaml.safe_load(template)
+        self.assertFalse(any(proxy["type"] == "tailscale" for proxy in default.get("proxies", [])))
+        self.assertNotIn("+.ts.net", default["dns"]["nameserver-policy"])
+        self.assertFalse(any(",Tailscale" in rule for rule in default["rules"]))
+
+        proxy_block = re.search(r"(?m)^# proxies:\n(?:# [ \t]+.*\n)+", template)
+        self.assertIsNotNone(proxy_block)
+        enabled = template.replace(proxy_block[0], re.sub(r"(?m)^# ", "", proxy_block[0]), 1)
+        enabled = enabled.replace("    # +.ts.net: ts://Tailscale", "    +.ts.net: ts://Tailscale")
+        enabled = enabled.replace("  # - DOMAIN-SUFFIX,ts.net,Tailscale", "  - DOMAIN-SUFFIX,ts.net,Tailscale")
+        sanitizer.validate_client_structure("mihomo_allen.yaml", enabled)
+        parsed = yaml.safe_load(enabled)
+        self.assertEqual(["Tailscale"], [proxy["name"] for proxy in parsed["proxies"]])
+        self.assertEqual("tailscale", parsed["proxies"][0]["type"])
+        self.assertEqual("CHANGE_ME", parsed["proxies"][0]["auth-key"])
+        self.assertEqual("ts://Tailscale", parsed["dns"]["nameserver-policy"]["+.ts.net"])
+        parsed["rules"].remove("DOMAIN-SUFFIX,ts.net,Tailscale")
+        self.assertEqual(default["rules"], parsed["rules"])
+
+    def test_mihomo_sanitizes_commented_tailscale_device_settings(self):
+        template = (ROOT / "Configs/tool_config/mihomo_allen.yaml").read_text()
+        source = template.replace("hostname: mihomo-device", "hostname: private-device")
+        source = source.replace("state-dir: ./tailscale-state", "state-dir: /private/path")
+        source = source.replace("auth-key: CHANGE_ME", "auth-key: FAKE_AUTH_KEY")
+        output = sanitizer.sanitize_mihomo(source)
+        for line in ("hostname: mihomo-device", "state-dir: ./tailscale-state", "auth-key: CHANGE_ME"):
+            self.assertIn(f"#     {line}", output)
+        for private_value in ("private-device", "/private/path", "FAKE_AUTH_KEY"):
+            self.assertNotIn(private_value, output)
 
     def test_surge_iphone_preserves_only_safe_tailscale_examples(self):
         template = (ROOT / "Configs/tool_config/surge_iphone_allen.conf").read_text()
