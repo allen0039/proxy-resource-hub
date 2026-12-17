@@ -149,8 +149,8 @@ IP-CIDR,192.168.50.0/24,DIRECT,no-resolve
 DOMAIN-SUFFIX,api.flyapi.tech,美国节点
 DOMAIN-SUFFIX,nodeseek.com,日本节点
 DOMAIN,rfc.uhdnow.com,RFC节点
-# YouTube 图片与视频使用同一业务组，优先于地区 us.list 中的 ggpht.com。
-DOMAIN-SUFFIX,ggpht.com,YouTube
+# ggpht.com 走 Google，优先于地区 us.list。
+DOMAIN-SUFFIX,ggpht.com,Google
 DOMAIN-SUFFIX,ytimg.com,YouTube
 DOMAIN-SUFFIX,steamcontent.com,DIRECT
 DOMAIN,steampipe.akamaized.net,DIRECT

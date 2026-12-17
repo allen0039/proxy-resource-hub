@@ -153,6 +153,6 @@ def assert_compatibility(test, name):
     for host in ('httpdns.alicdn.com','httpdns.danuoyi.tbcache.com','httpdns.bilivideo.com',
                  'httpdns.meituan.com','httpdns.music.163.com','httpdns.volces.com','dns.weixin.qq.com'):
         test.assertIn(('DOMAIN',host,'DIRECT'), rules, f'{name}: missing HTTPDNS exception')
-    test.assertIn(('DOMAIN-SUFFIX','ggpht.com','YouTube'), rules)
+    test.assertIn(('DOMAIN-SUFFIX','ggpht.com','Google'), rules)
     test.assertIn(('DOMAIN-SUFFIX','pool.ntp.org','DIRECT'), rules)
     test.assertIn(('DOMAIN-SUFFIX','media-amazon.com','海淘'), rules)

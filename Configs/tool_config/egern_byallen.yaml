@@ -727,7 +727,7 @@ rules:
     policy: RFC节点
 - domain_suffix:
     match: ggpht.com
-    policy: YouTube
+    policy: Google
 - domain_suffix:
     match: ytimg.com
     policy: YouTube
