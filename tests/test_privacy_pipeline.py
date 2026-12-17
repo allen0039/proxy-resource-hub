@@ -112,6 +112,7 @@ rule-providers: {{}}
         output = sanitizer.sanitize_mihomo(source)
         for line in ("hostname: mihomo-device", "state-dir: ./tailscale-state", "auth-key: CHANGE_ME"):
             self.assertIn(f"#     {line}", output)
+        self.assertEqual(3, output.count("# Tailscale 第"))
         for private_value in ("private-device", "/private/path", "FAKE_AUTH_KEY"):
             self.assertNotIn(private_value, output)
 
@@ -135,6 +136,10 @@ rule-providers: {{}}
         source = source.replace("\n[Rule]\n", "\n[Rule]\n# IP-CIDR,192.168.50.0/24,Tailscale策略,no-resolve\n")
         output = sanitizer.sanitize_surge(source, "surge-iphone")
         for line in (
+            "# Tailscale 第 1 步：",
+            "# Tailscale 第 2 步：",
+            "# Tailscale 第 3 步：",
+            "# Tailscale 第 4 步：",
             "# Tailnet = tailscale, section-name=home-tailnet",
             "# [Tailscale home-tailnet]",
             "# hostname = surge-iphone",

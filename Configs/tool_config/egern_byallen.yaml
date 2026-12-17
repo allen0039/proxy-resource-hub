@@ -24,6 +24,7 @@ allow_external_connections: false
 vif_only: false
 hide_vpn_icon: false
 close_connections_on_policy_change: true
+# Apple 推送通知默认由系统处理。要让 Egern 接管，先把下面两个 false 改成 true，再按文件头说明改规则。
 include_all_networks: false
 include_apns: false
 include_cellular_services: false

@@ -267,7 +267,9 @@ def sanitize_surge(text: str, slug: str) -> str:
                 proxy_marker,
             )
             if slug == "surge-iphone" and line.strip() in {
+                "# Tailscale 第 1 步：删掉下一行的「# 」，开启连接。",
                 "# Tailnet = tailscale, section-name=home-tailnet",
+                "# Tailscale 第 2 步：删掉下面三行的「# 」，包括方括号那一行。",
                 "# [Tailscale home-tailnet]",
                 "# interactive-login = true",
                 "# hostname = surge-iphone",
@@ -470,7 +472,9 @@ def _disable_mihomo_secondary_providers(text: str) -> str:
         output[insertion:insertion] = slots
 
     for line in lines:
-        if line == "# proxies:" or (line and not line.startswith((" ", "\t", "#"))):
+        if line.startswith("# Tailscale 第 1 步：") or line == "# proxies:" or (
+            line and not line.startswith((" ", "\t", "#"))
+        ):
             if in_providers:
                 add_missing_slots()
             in_providers = line.strip() == "proxy-providers:"
@@ -1169,6 +1173,13 @@ def public_template_notes(filename: str, text: str) -> str:
     ]
     if filename == "mihomo_allen.yaml":
         notes = ["# 导入前：在本地副本填写 `订阅一` 的 `url`。不要分享填写后的文件。"]
+    if filename == "egern_byallen.yaml":
+        text = text.replace(
+            "\ninclude_all_networks: false\ninclude_apns: false\n",
+            "\n# Apple 推送通知默认由系统处理。要让 Egern 接管，先把下面两个 false 改成 true，再按文件头说明改规则。\n"
+            "include_all_networks: false\ninclude_apns: false\n",
+            1,
+        )
     lines = text.splitlines()
     for note in reversed(notes):
         if note not in lines:

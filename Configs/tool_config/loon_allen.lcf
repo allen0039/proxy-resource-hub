@@ -96,7 +96,7 @@ Spotify = select,香港节点,日本节点,新加坡节点,美国节点,台湾�
 PayPal = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png
 
 Apple = select,DIRECT,Proxy,香港节点,日本节点,新加坡节点,美国节点,台湾节点,其他地区,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple.png
-# 可选 APNs 代理策略；默认关闭。
+# 只有要让 Apple 推送通知走代理时，才取消下一行注释。
 # Apple Push = select,香港节点,日本节点,新加坡节点,美国节点,日本优选,美国优选,DIRECT,img-url = https://fastly.jsdelivr.net/gh/fmz200/wool_scripts@main/icons/apps/Apple_Messages.png
 Microsoft = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png
 OneDrive = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,Microsoft,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/OneDrive.png
@@ -312,7 +312,7 @@ https://ruleset.skk.moe/List/ip/telegram_asn.conf, policy=Telegram, tag=Telegram
 https://ruleset.skk.moe/List/ip/telegram.conf, policy=Telegram, tag=Telegram IP, enabled=true
 https://ruleset.skk.moe/List/ip/domestic.conf, policy=DIRECT, tag=国内IP补充, enabled=true
 https://ruleset.skk.moe/List/ip/china_ip.conf, policy=DIRECT, tag=中国大陆IP, enabled=true
-# 可选 APNs 代理规则；按 General 中的通知说明开启。
+# 已在 [General] 去掉通知地址的绕行设置、并开启 Apple Push 组后，再取消下一行注释。
 # https://raw.githubusercontent.com/QuixoticHeart/rule-set/refs/heads/ruleset/loon/apns.list, policy=Apple Push, tag=Apple Push, enabled=false
 # UU 远程规则仅适用于 Loon for Mac，iOS 默认关闭。
 # https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/uuyuancheng.list, policy=DIRECT, tag=UU远程, enabled=false
