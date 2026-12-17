@@ -11,6 +11,7 @@ ACCEPTED_NODES = (
     "United Kingdom 01", "Germany 01", "DE_01", "🇰🇷 Seoul 01", "Canada 01"
 )
 EXCLUDED_NODES = (
+    "Line-HiNet-01", "hinet02", "HINET", "🇨🇳 03",
     "🇬🇧 London 01", "🇩🇪 Berlin 01", "香港 01", "HK_01", "台湾 01",
     "日本 01", "SG_01", "US_01",
     "剩余流量 20G", "套餐到期 2026-12-31", "官网客服", "官方交流群",
@@ -30,6 +31,31 @@ def egern_groups(text):
 
 
 class OtherRegionPolicyTest(unittest.TestCase):
+    def test_taiwan_aliases(self):
+        for path in CONFIGS.iterdir():
+            if path.suffix not in (".conf", ".yaml", ".lcf"):
+                continue
+            text = path.read_text(encoding="utf-8")
+            if path.name.startswith("surge"):
+                line = ini_line(text, "台湾节点 = select,")
+                expression = line.split("policy-regex-filter=")[1].split(",")[0]
+            elif path.name.startswith("quantumult"):
+                line = ini_line(text, "static=台湾节点,")
+                expression = line.split("server-tag-regex=")[1].split(",")[0]
+            elif path.suffix == ".lcf":
+                line = ini_line(text, "台湾 = NameRegex,")
+                expression = line.split('FilterKey = "')[1].rstrip('"').replace("(?i)", "")
+                expression = "(?i)" + expression
+            elif path.name.startswith("mihomo"):
+                groups = yaml.safe_load(text)["proxy-groups"]
+                expression = next(group["filter"] for group in groups if group["name"] == "台湾节点")
+            else:
+                expression = egern_groups(text)["台湾"]["filter"]
+            with self.subTest(config=path.name):
+                for label in ("Line-HiNet-01", "hinet02", "HINET", "🇨🇳 03", "🇹🇼 04", "台湾 05"):
+                    self.assertRegex(label, expression)
+                self.assertNotRegex("🇰🇷 Seoul 01", expression)
+
     def test_merged_regions_match_and_existing_exclusions_remain(self):
         patterns = {}
         for name in SURGE:
