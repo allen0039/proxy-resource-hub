@@ -3,12 +3,11 @@
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/non_ip/lan.conf
 # Source: https://ruleset.skk.moe/List/ip/lan.conf
-# Rule count: 61
+# Rule count: 60
 
 no_resolve: true
 
 domain_set:
-  - "7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
   - "unifi"
   - "pi.hole"
   - "aterm.me"

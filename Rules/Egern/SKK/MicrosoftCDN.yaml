@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/non_ip/microsoft_cdn.conf
-# Rule count: 50
+# Rule count: 49
 
 domain_set:
-  - "7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
   - "res.cdn.office.net"
   - "res-1.cdn.office.net"
   - "res-2.cdn.office.net"

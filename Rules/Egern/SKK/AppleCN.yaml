@@ -3,10 +3,9 @@
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/apple_cdn.conf
 # Source: https://ruleset.skk.moe/List/non_ip/apple_cn.conf
-# Rule count: 168
+# Rule count: 167
 
 domain_set:
-  - "7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
   - "api.smoot.apple.cn"
   - "gs-loc-cn.apple.com"
   - "appleintelligencefeedback.care.apple.com"
