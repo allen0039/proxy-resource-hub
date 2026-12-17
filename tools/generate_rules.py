@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from __future__ import annotations
+
 import argparse
 import json
 import re
@@ -31,6 +33,7 @@ PROCESS_RULESET_SPECS = (
     ("uuyuancheng", "Custom", ("Surge", "Loon")),
 )
 CUSTOM_TYPES = {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD"}
+CUSTOM_RULE_OPTIONS = {"extended-matching"}
 EGERN_CUSTOM_FIELDS = {
     "DOMAIN": "domain_set",
     "DOMAIN-SUFFIX": "domain_suffix_set",
@@ -59,12 +62,18 @@ def parse_source(path: Path) -> list[str]:
 def validate_custom_rule_conflicts(
     rules: list[tuple[str, str, str]], location: Path
 ) -> None:
-    seen: set[tuple[str, str]] = set()
-    for rule_type, value, _ in rules:
+    seen: dict[tuple[str, str], str] = {}
+    for rule_type, value, policy in rules:
         key = (rule_type, value)
-        if key in seen:
+        previous_policy = seen.get(key)
+        if previous_policy is not None:
+            if previous_policy != policy:
+                raise ValueError(
+                    f"{location}: conflicting policy for {rule_type},{value}: "
+                    f"{previous_policy}, {policy}"
+                )
             raise ValueError(f"{location}: duplicate rule: {rule_type},{value}")
-        seen.add(key)
+        seen[key] = policy
 
     keywords = [value for rule_type, value, _ in rules if rule_type == "DOMAIN-KEYWORD"]
     suffixes = [value for rule_type, value, _ in rules if rule_type == "DOMAIN-SUFFIX"]
@@ -76,16 +85,26 @@ def validate_custom_rule_conflicts(
                 )
 
 
-def parse_custom_source(path: Path, policy: str) -> list[tuple[str, str, str]]:
+def parse_custom_source(
+    path: Path,
+    policy: str,
+    options: dict[tuple[str, str], tuple[str, ...]] | None = None,
+) -> list[tuple[str, str, str]]:
     rules: list[tuple[str, str, str]] = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         stripped_line = line.strip()
         if not stripped_line or stripped_line.startswith("#"):
             continue
         fields = [field.strip() for field in line.split(",")]
-        if len(fields) != 2 or not all(fields):
-            raise ValueError(f"{path}:{number}: expected two non-empty fields")
-        rule_type, value = fields
+        if len(fields) not in (2, 3) or not all(fields):
+            raise ValueError(
+                f"{path}:{number}: expected two or three non-empty fields"
+            )
+        rule_type, value = fields[0], fields[1]
+        rule_options = tuple(fields[2:])
+        for option in rule_options:
+            if option not in CUSTOM_RULE_OPTIONS:
+                raise ValueError(f"{path}:{number}: unsupported rule option: {option}")
         if rule_type not in CUSTOM_TYPES:
             raise ValueError(f"{path}:{number}: unsupported rule type: {rule_type}")
         if rule_type == "DOMAIN" and not (
@@ -97,6 +116,8 @@ def parse_custom_source(path: Path, policy: str) -> list[tuple[str, str, str]]:
         if rule_type == "DOMAIN-KEYWORD" and not KEYWORD_RE.fullmatch(value):
             raise ValueError(f"{path}:{number}: invalid keyword: {value}")
         rules.append((rule_type, value, policy))
+        if options is not None and rule_options:
+            options[(rule_type, value)] = rule_options
 
     validate_custom_rule_conflicts(rules, path)
     return rules
@@ -104,16 +125,20 @@ def parse_custom_source(path: Path, policy: str) -> list[tuple[str, str, str]]:
 
 def parse_custom_sources(
     source_root: Path,
-) -> dict[str, tuple[Path, list[tuple[str, str, str]]]]:
+) -> tuple[
+    dict[str, tuple[Path, list[tuple[str, str, str]]]],
+    dict[tuple[str, str], tuple[str, ...]],
+]:
     parsed: dict[str, tuple[Path, list[tuple[str, str, str]]]] = {}
     all_rules: list[tuple[str, str, str]] = []
+    options: dict[tuple[str, str], tuple[str, ...]] = {}
     for slug, policy, _, _ in CUSTOM_SOURCE_SPECS:
         source = source_root / f"{slug}.list"
-        rules = parse_custom_source(source, policy)
+        rules = parse_custom_source(source, policy, options)
         parsed[policy] = (source, rules)
         all_rules.extend(rules)
     validate_custom_rule_conflicts(all_rules, source_root)
-    return parsed
+    return parsed, options
 
 
 def parse_process_source(path: Path) -> list[tuple[str, str]]:
@@ -183,15 +208,24 @@ def render_egern_custom_rules(
 
 
 def render_custom_rules(
-    rules: list[tuple[str, str, str]], style: str, source_label: str
+    rules: list[tuple[str, str, str]],
+    style: str,
+    source_label: str,
+    options: dict[tuple[str, str], tuple[str, ...]] | None = None,
 ) -> str:
+    rule_options = options or {}
     output = [
         f"# Generated from {source_label} by tools/generate_rules.py. Do not edit.",
         "",
     ]
     for rule_type, value, _ in rules:
-        if style == "classical":
-            output.append(f"{rule_type},{value}")
+        if style in {"classical", "surge"}:
+            line = f"{rule_type},{value}"
+            if style == "surge":
+                extra = rule_options.get((rule_type, value))
+                if extra:
+                    line = ",".join((line, *extra))
+            output.append(line)
         elif style == "quantumultx":
             qx_type = {
                 "DOMAIN": "host",
@@ -234,19 +268,21 @@ def build_outputs(root: Path) -> dict[Path, str]:
             ] = classical
 
     source_root = root / "Rules" / "Source" / "allenrules"
-    custom_sources = parse_custom_sources(source_root)
+    custom_sources, custom_options = parse_custom_sources(source_root)
     client_styles = {
         "Mihomo": "classical",
-        "Surge": "classical",
+        "Surge": "surge",
         "QuantumultX": "quantumultx",
         "Loon": "classical",
     }
     for _, policy, directory, slug in CUSTOM_SOURCE_SPECS:
         source, rules = custom_sources[policy]
+        if not rules:
+            continue
         source_label = source.relative_to(root).as_posix()
         for client, style in client_styles.items():
             outputs[root / "Rules" / client / directory / f"{slug}.list"] = (
-                render_custom_rules(rules, style, source_label)
+                render_custom_rules(rules, style, source_label, custom_options)
             )
         outputs[root / "Rules" / "Egern" / directory / f"{slug}.yaml"] = (
             render_egern_custom_rules(rules, source_label)

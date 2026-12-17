@@ -1,9 +1,7 @@
 # Allen 维护 - Loon 配置
 # 公开模板：请填写自己的订阅，并在本机配置认证信息。
 # 私人设备、服务域名与地址应仅保存在本地副本中。
-# 基于 Tartarus 的 Loon 全局配置修改
 # Allen：https://github.com/allen0039
-# Tartarus：https://github.com/Tartarus2014
 # Loon 官方文档：https://nsloon.app/docs/intro
 
 [General]
@@ -150,8 +148,6 @@ DOMAIN-SUFFIX,api.flyapi.tech,美国节点
 DOMAIN-SUFFIX,nodeseek.com,日本节点
 DOMAIN,rfc.uhdnow.com,RFC节点
 DOMAIN-SUFFIX,ytimg.com,YouTube
-DOMAIN-SUFFIX,steamcontent.com,DIRECT
-DOMAIN,steampipe.akamaized.net,DIRECT
 
 # === 2. 国内 App 兼容放行 ===
 # 精确放行常见国内调度/解析端点；不对整个国内域名或全部云厂商做提前放行。
@@ -258,7 +254,6 @@ https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/C
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/us.list, policy=美国节点, tag=地区分流·美国, enabled=true
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/jp.list, policy=日本节点, tag=地区分流·日本, enabled=true
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/sg.list, policy=新加坡节点, tag=地区分流·新加坡, enabled=true
-https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/eu.list, policy=欧洲节点, tag=地区分流·欧洲, enabled=true
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/direct.list, policy=DIRECT, tag=地区分流·直连, enabled=true
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/AI/direct-ai.list, policy=DIRECT, tag=公益AI, enabled=true
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/PT/Domain.list, policy=日本节点, tag=PT站点, enabled=true

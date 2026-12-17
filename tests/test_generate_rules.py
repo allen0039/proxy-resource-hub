@@ -16,13 +16,18 @@ REGIONAL_POLICY_FILES = {
     "新加坡节点": "sg",
     "欧洲节点": "eu",
 }
+PUBLISHED_REGIONAL_POLICY_FILES = {
+    policy: slug
+    for policy, slug in REGIONAL_POLICY_FILES.items()
+    if policy != "欧洲节点"
+}
 ALLENRULE_SOURCE_FILES = {
     "DIRECT": "direct",
-    "香港节点": "hk",
-    "美国节点": "us",
-    "日本节点": "jp",
-    "新加坡节点": "sg",
-    "欧洲节点": "eu",
+    **REGIONAL_POLICY_FILES,
+}
+PUBLISHED_ALLENRULE_SOURCE_FILES = {
+    "DIRECT": "direct",
+    **PUBLISHED_REGIONAL_POLICY_FILES,
 }
 RETIRED_REGIONAL_SLUGS = ("hk-auto", "us-auto", "jp-auto", "sg-auto", "de")
 QX_CUSTOM_TYPES = {
@@ -52,9 +57,18 @@ def source_rules(policy: str, root: Path = ROOT) -> tuple[tuple[str, str, str], 
     for line in rows.splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
-        rule_type, value = (field.strip() for field in line.split(","))
+        fields = [field.strip() for field in line.split(",")]
+        rule_type, value = fields[0], fields[1]
         rules.append((rule_type, value, policy))
     return tuple(rules)
+
+
+def source_options(policy: str, root: Path = ROOT) -> dict[tuple[str, str], tuple[str, ...]]:
+    options: dict[tuple[str, str], tuple[str, ...]] = {}
+    load_generator().parse_custom_source(
+        root / custom_source_label(policy), policy, options
+    )
+    return options
 
 
 
@@ -142,11 +156,13 @@ class RuleGeneratorTests(unittest.TestCase):
         for policy in REGIONAL_POLICY_FILES:
             self.assertIn(custom_source_label(policy), readme)
         for client in REGIONAL_CLIENTS:
-            for slug in REGIONAL_SLUGS:
+            for slug in PUBLISHED_REGIONAL_POLICY_FILES.values():
                 with self.subTest(client=client, slug=slug):
                     self.assertIn(
                         f"{base_url}/{client}/Custom/{slug}.list", readme
                     )
+            with self.subTest(client=client, slug="eu"):
+                self.assertNotIn(f"{base_url}/{client}/Custom/eu.list", readme)
             for slug in RETIRED_REGIONAL_SLUGS:
                 with self.subTest(client=client, retired_slug=slug):
                     self.assertNotIn(
@@ -162,7 +178,8 @@ class RuleGeneratorTests(unittest.TestCase):
         self.assertIn("Rules/Source/allenrules/", config_readme)
         self.assertIn("六个源文件", config_readme)
         self.assertNotIn("Rules/Source/Custom/allenrules.list", config_readme)
-        self.assertIn("`Custom` 下的一条直连与五条地区规则", config_readme)
+        self.assertIn("一条直连与四个已发布地区规则", config_readme)
+        self.assertIn("欧洲源暂时为空", config_readme)
         self.assertNotIn("地区优选订阅", config_readme)
         self.assertNotIn("*-auto", config_readme)
         self.assertNotIn(
@@ -177,7 +194,7 @@ class RuleGeneratorTests(unittest.TestCase):
         generator = load_generator()
         outputs = generator.build_outputs(ROOT)
 
-        self.assertEqual(57, len(outputs))
+        self.assertEqual(52, len(outputs))
         for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
             for ruleset in ("ai", "direct-ai"):
                 expected = ROOT / "Rules" / client / "AI" / f"{ruleset}.list"
@@ -235,6 +252,12 @@ class RuleGeneratorTests(unittest.TestCase):
                         f"{value}, proxy"
                         for rule_type, value, _ in direct_rules
                     )
+                elif client == "Surge":
+                    expected_lines = tuple(
+                        f"{rule_type},{value}"
+                        + (",extended-matching" if (rule_type, value) in source_options("DIRECT") else "")
+                        for rule_type, value, _ in direct_rules
+                    )
                 else:
                     expected_lines = tuple(
                         f"{rule_type},{value}"
@@ -246,18 +269,22 @@ class RuleGeneratorTests(unittest.TestCase):
         generator = load_generator()
         outputs = generator.build_outputs(ROOT)
         for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
-            for slug in REGIONAL_POLICY_FILES.values():
+            for slug in PUBLISHED_REGIONAL_POLICY_FILES.values():
                 with self.subTest(client=client, slug=slug):
                     self.assertIn(
                         ROOT / "Rules" / client / "Custom" / f"{slug}.list",
                         outputs,
                     )
+            self.assertNotIn(
+                ROOT / "Rules" / client / "Custom" / "eu.list",
+                outputs,
+            )
 
     def test_regional_outputs_keep_each_policy_bucket_in_source_order(self):
         generator = load_generator()
         outputs = generator.build_outputs(ROOT)
 
-        for policy, slug in REGIONAL_POLICY_FILES.items():
+        for policy, slug in PUBLISHED_REGIONAL_POLICY_FILES.items():
             rules = source_rules(policy)
             for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
                 with self.subTest(policy=policy, client=client):
@@ -312,7 +339,7 @@ class RuleGeneratorTests(unittest.TestCase):
             root = Path(tmp)
             shutil.copytree(ROOT / "Rules" / "Source", root / "Rules" / "Source")
             before = generator.build_outputs(root)
-            for policy, slug in ALLENRULE_SOURCE_FILES.items():
+            for policy, slug in PUBLISHED_ALLENRULE_SOURCE_FILES.items():
                 source = root / custom_source_label(policy)
                 original = source.read_text(encoding="utf-8")
                 additions = (
@@ -423,9 +450,9 @@ class RuleGeneratorTests(unittest.TestCase):
             "IP-CIDR,192.0.2.0/24\n": "unsupported rule type",
             "DOMAIN-SUFFIX,https://example.com/path\n": "invalid domain",
             "DOMAIN-KEYWORD,hdhive\nDOMAIN-SUFFIX,hdhive.online\n": "overlapping keyword and suffix",
-            "DOMAIN-SUFFIX,example.com,美国节点\n": "expected two non-empty fields",
-            "DOMAIN-SUFFIX,\n": "expected two non-empty fields",
-            "DOMAIN-SUFFIX,,美国节点\n": "expected two non-empty fields",
+            "DOMAIN-SUFFIX,example.com,美国节点\n": "unsupported rule option",
+            "DOMAIN-SUFFIX,\n": "expected two or three non-empty fields",
+            "DOMAIN-SUFFIX,,美国节点\n": "expected two or three non-empty fields",
             "DOMAIN-SUFFIX,Example.com\n": "invalid domain",
             "DOMAIN-KEYWORD,Example\n": "invalid keyword",
             "DOMAIN-KEYWORD,example keyword\n": "invalid keyword",
@@ -443,7 +470,7 @@ class RuleGeneratorTests(unittest.TestCase):
         generator = load_generator()
         cases = (
             (
-                "duplicate rule",
+                "conflicting policy",
                 (
                     ("DOMAIN-SUFFIX", "example.com", "DIRECT"),
                     ("DOMAIN-SUFFIX", "example.com", "香港节点"),
@@ -530,6 +557,18 @@ class RuleGeneratorTests(unittest.TestCase):
                 rules, "quantumultx", custom_source_label("DIRECT")
             ),
         )
+        options = {
+            ("DOMAIN", "qbittorrent-nox"): ("extended-matching",),
+        }
+        self.assertIn(
+            "DOMAIN,qbittorrent-nox,extended-matching",
+            generator.render_custom_rules(
+                rules,
+                "surge",
+                custom_source_label("DIRECT"),
+                options,
+            ),
+        )
 
     def test_retired_rule_directories_are_not_generated_or_published(self):
         outputs = load_generator().build_outputs(ROOT)
@@ -538,8 +577,23 @@ class RuleGeneratorTests(unittest.TestCase):
         for retired in ("Personal", "Regional"):
             self.assertFalse(any(path.is_file() for path in (ROOT / "Rules").glob(f"*/{retired}/**/*")))
 
-    def test_european_source_keeps_nodeseek(self):
-        self.assertIn(("DOMAIN-SUFFIX", "nodeseek.com", "欧洲节点"), source_rules("欧洲节点"))
+    def test_european_source_is_reserved_but_empty(self):
+        self.assertEqual((), source_rules("欧洲节点"))
+        generator = load_generator()
+        outputs = generator.build_outputs(ROOT)
+        for client in REGIONAL_CLIENTS:
+            self.assertNotIn(
+                ROOT / "Rules" / client / "Custom" / "eu.list",
+                outputs,
+            )
+        for path in (
+            ROOT / "Rules" / "Mihomo" / "Custom" / "eu.list",
+            ROOT / "Rules" / "Surge" / "Custom" / "eu.list",
+            ROOT / "Rules" / "QuantumultX" / "Custom" / "eu.list",
+            ROOT / "Rules" / "Loon" / "Custom" / "eu.list",
+            ROOT / "Rules" / "Egern" / "Custom" / "eu.yaml",
+        ):
+            self.assertFalse(path.exists())
 
     def test_ai_priority_domains_are_generated_for_every_client(self):
         generator = load_generator()

@@ -83,7 +83,6 @@ CUSTOM_FEEDS = {
     "us": ("Custom/us.list", "美国节点"),
     "jp": ("Custom/jp.list", "日本节点"),
     "sg": ("Custom/sg.list", "新加坡节点"),
-    "eu": ("Custom/eu.list", "欧洲节点"),
 }
 ACTIVE_CUSTOM_FEEDS = CUSTOM_FEEDS
 RETIRED_CUSTOM_FEEDS = {
@@ -1262,7 +1261,7 @@ default_proxy_group: Proxy
     def test_mihomo_custom_routing_providers_precede_broad_rule_sets(self):
         config=yaml.safe_load(routing.read('mihomo_allen.yaml'))
         rules=config['rules'];providers=config['rule-providers']
-        for key in ('custom_hk','custom_us','custom_jp','custom_sg','custom_eu','custom_direct'):
+        for key in ('custom_hk','custom_us','custom_jp','custom_sg','custom_direct'):
             self.assertIn(key,providers)
             index=next(i for i,r in enumerate(rules) if r.startswith('RULE-SET,'+key+','))
             self.assertLess(index,rules.index('RULE-SET,ai,AI,no-resolve'))
@@ -1273,7 +1272,7 @@ default_proxy_group: Proxy
         for name in ('surge_iphone_allen.conf','surge_mac_allen.conf'):
             entries=routing.remote(name)
             reject=next(i for i,(u,p) in enumerate(entries) if '/domainset/reject' in u)
-            for token in ('/Custom/hk.list','/Custom/eu.list','/Custom/direct.list','/AI/direct-ai.list','/PT/Domain.list'):
+            for token in ('/Custom/hk.list','/Custom/direct.list','/AI/direct-ai.list','/PT/Domain.list'):
                 self.assertLess(next(i for i,(u,p) in enumerate(entries) if token in u),reject)
 
     def test_uu_remote_rules_are_enabled_only_for_surge_mac(self):
@@ -1320,7 +1319,7 @@ default_proxy_group: Proxy
         for name in ('quantumultx_allen.conf','loon_allen.lcf'):
             entries=routing.remote(name)
             telecom=next(i for i,(u,p) in enumerate(entries) if 'ChinaTelecom' in u)
-            for token,policy in (('/Custom/hk.list','香港节点'),('/Custom/eu.list','欧洲节点'),('/Custom/direct.list','DIRECT')):
+            for token,policy in (('/Custom/hk.list','香港节点'),('/Custom/direct.list','DIRECT')):
                 index=next(i for i,(u,p) in enumerate(entries) if token in u)
                 self.assertLess(index,telecom)
                 self.assertEqual(entries[index][1].upper(),policy.upper())

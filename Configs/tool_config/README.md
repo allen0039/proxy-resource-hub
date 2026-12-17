@@ -5,7 +5,7 @@
 > [!IMPORTANT]
 > 这些是公开脱敏模板，里面没有真实节点。必须先下载到本地，把 `获取到的订阅链接` 替换成自己的机场订阅，才能正常使用。
 
-> 仓库提供由 `Rules/Source/allenrules/` 下六个源文件派生的`Custom` 下的一条直连与五条地区规则订阅。请在自己的私人副本中填写节点订阅和其他私人信息。
+> 仓库提供由 `Rules/Source/allenrules/` 下六个源文件派生的 `Custom` 规则。一条直连与四个已发布地区规则当前有远程订阅，欧洲源暂时为空。请在自己的私人副本中填写节点订阅和其他私人信息。
 
 > Google 与 Gemini 规则统一由 `Rules/Source/Google/google.txt` 维护，并生成各客户端的一条 `Google/google` 远程订阅；支持该远程规则的客户端会在通用 AI 规则之前加载。
 
@@ -46,11 +46,11 @@ App Store 链接指向应用官方商店页面。部分应用可能未在所有�
 
 不要直接把本页或 Raw 地址当成远程配置订阅。公开模板需要填写私人信息，应该作为本地配置使用。
 
-六份公开模板默认启用由六个源文件派生的六条远程规则订阅。
+六份公开模板默认启用由六个源文件派生的五条远程规则订阅。欧洲节点策略组仍保留，未来在 `eu.list` 添加规则后再发布对应远程规则。
 
 | 客户端 | 自定义远程规则已接入 |
 | --- | --- |
-| Mihomo | 启用 `Custom/{direct,hk,us,jp,sg,de}` |
+| Mihomo | 启用 `Custom/{direct,hk,us,jp,sg}` |
 | Surge Mac / iPhone | 同上，对应 `Rules/Surge/` |
 | Quantumult X | 同上，对应 `Rules/QuantumultX/` |
 | Loon | 同上，对应 `Rules/Loon/` |
@@ -58,7 +58,7 @@ App Store 链接指向应用官方商店页面。部分应用可能未在所有�
 
 家宽节点策略组按节点名称匹配“家宽”、包含 `Blossom` 或以 `verizon` 结尾的名称（不区分大小写）；Egern 还保留“家用”“家庭”和独立 `ISP` 标签的匹配。地区故转、优选和其他地区组沿用家宽排除逻辑，排除这些家宽节点。家宽节点可作为 AI 和 Final 策略组的出口。仓库不包含真实节点、订阅地址或凭据；下载模板后仍需在本地填写私人订阅。
 
-后续域名变更只在 `Rules/Source/allenrules/{direct,hk,us,jp,sg,de}.list` 中维护；文件名决定规则策略。GitHub Actions 会重新生成各客户端列表，客户端会按已配置的 86400 秒间隔更新这些资源。
+后续域名变更只在 `Rules/Source/allenrules/{direct,hk,us,jp,sg,eu}.list` 中维护；文件名决定规则策略。欧洲源有内容后，GitHub Actions 会重新生成对应客户端列表，客户端会按已配置的 86400 秒间隔更新这些资源。
 
 ## 我该下载哪个文件
 

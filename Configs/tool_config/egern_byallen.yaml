@@ -733,12 +733,6 @@ rules:
     match: ytimg.com
     policy: YouTube
 - domain_suffix:
-    match: steamcontent.com
-    policy: DIRECT
-- domain:
-    match: steampipe.akamaized.net
-    policy: DIRECT
-- domain_suffix:
     match: amdc.m.taobao.com
     policy: DIRECT
 - domain_suffix:
@@ -854,9 +848,6 @@ rules:
 - rule_set:
     match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Custom/sg.yaml
     policy: 新加坡节点
-- rule_set:
-    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Custom/eu.yaml
-    policy: 欧洲节点
 - rule_set:
     match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Custom/direct.yaml
     policy: DIRECT
@@ -2499,9 +2490,6 @@ rules:
     match: 360in.com
     policy: DIRECT
 - domain_suffix:
-    match: 71.am.com
-    policy: DIRECT
-- domain_suffix:
     match: dcloud.io
     policy: DIRECT
 - domain_suffix:
@@ -2518,9 +2506,6 @@ rules:
     policy: DIRECT
 - domain_suffix:
     match: sifou.com
-    policy: DIRECT
-- domain_suffix:
-    match: xycdn.com
     policy: DIRECT
 - domain_suffix:
     match: battle.net
@@ -2545,12 +2530,6 @@ rules:
     policy: DIRECT
 - domain_suffix:
     match: sinajs.com
-    policy: DIRECT
-- domain_suffix:
-    match: snssdk.com
-    policy: DIRECT
-- domain_suffix:
-    match: szbdyd.com
     policy: DIRECT
 - domain:
     match: viayoo.com

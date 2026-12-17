@@ -628,11 +628,7 @@ rules:
   - RULE-SET,google,Google
   - DOMAIN-SUFFIX,ytimg.com,YouTube
 
-  # === 02｜Steam 下载直连 ===
-  - DOMAIN-SUFFIX,steamcontent.com,DIRECT
-  - DOMAIN,steampipe.akamaized.net,DIRECT
-
-  # === 03｜国内应用的域名查询直连 ===
+  # === 02｜国内应用的域名查询直连 ===
   - DOMAIN-SUFFIX,amdc.m.taobao.com,DIRECT
   - DOMAIN-SUFFIX,amdcopen.m.taobao.com,DIRECT
   - DOMAIN,httpdns.alicdn.com,DIRECT
@@ -659,7 +655,7 @@ rules:
   - DOMAIN,dns.weixin.qq.com,DIRECT
   - DOMAIN,dns.weixin.qq.com.cn,DIRECT
 
-  # === 04｜内网、地区指定、AI 直连和 PT ===
+  # === 03｜内网、地区指定、AI 直连和 PT ===
   # 已知是内网 IP 时先直连，不等到最后的 IP 分流。
   - RULE-SET,private_ip,DIRECT,no-resolve
   - RULE-SET,r02_lan,DIRECT
@@ -667,21 +663,20 @@ rules:
   - RULE-SET,custom_us,美国节点
   - RULE-SET,custom_jp,日本节点
   - RULE-SET,custom_sg,新加坡节点
-  - RULE-SET,custom_eu,欧洲节点
   - RULE-SET,custom_direct,DIRECT
   - RULE-SET,direct-ai,DIRECT
   - RULE-SET,pt_domain,日本节点
   - RULE-SET,china_telecom,DIRECT,no-resolve
   - DOMAIN-SUFFIX,pool.ntp.org,DIRECT
 
-  # === 05｜Apple 服务和通知 ===
+  # === 04｜Apple 服务和通知 ===
   - RULE-SET,r13_PrivateRelay,Apple
   - DOMAIN-SUFFIX,apple-dns.net,DIRECT
   - RULE-SET,icloud,DIRECT,no-resolve
   - DOMAIN-SUFFIX,push.apple.com,DIRECT
   - DOMAIN-SUFFIX,apple-relay.apple.com,Apple
 
-  # === 06｜广告拦截和例外 ===
+  # === 05｜广告拦截和例外 ===
   - RULE-SET,r15_reject,REJECT
   - RULE-SET,r16_reject,REJECT,no-resolve
   - RULE-SET,r17_reject-no-drop,REJECT
@@ -693,7 +688,7 @@ rules:
   - DOMAIN,msmp.abchina.com.cn,REJECT
   - IP-CIDR,180.76.76.200/32,REJECT,no-resolve
 
-  # === 07｜国内媒体、测速和系统下载 ===
+  # === 06｜国内媒体、测速和系统下载 ===
   - RULE-SET,biliintl_domain,哔哩哔哩,no-resolve
   - RULE-SET,cn_media_domain,国内媒体,no-resolve
   - RULE-SET,r20_domestic,DIRECT
@@ -702,7 +697,7 @@ rules:
   - RULE-SET,r23_microsoft_cdn,DIRECT,no-resolve
   - RULE-SET,apple_cn_domain,DIRECT,no-resolve
 
-  # === 08｜安全浏览、AI 和开发服务 ===
+  # === 07｜安全浏览、AI 和开发服务 ===
   - DOMAIN-SUFFIX,safebrowsing.google.com,Google
   - DOMAIN-SUFFIX,github.io,开发服务
   - DOMAIN-SUFFIX,githubassets.com,开发服务
@@ -716,7 +711,7 @@ rules:
   - RULE-SET,github_domain,开发服务,no-resolve
   - RULE-SET,docker,开发服务,no-resolve
 
-  # === 09｜媒体、网盘和支付 ===
+  # === 08｜媒体、网盘和支付 ===
   - RULE-SET,youtube_domain,YouTube,no-resolve
   - RULE-SET,onedrive_domain,OneDrive,no-resolve
   - RULE-SET,tiktok_domain,TikTok,no-resolve
@@ -729,7 +724,7 @@ rules:
   - RULE-SET,paypal_domain,PayPal,no-resolve
   - RULE-SET,spotify_domain,Spotify,no-resolve
 
-  # === 10｜社交服务和通用 Google ===
+  # === 09｜社交服务和通用 Google ===
   - RULE-SET,telegram_domain,Telegram,no-resolve
   - RULE-SET,twitter_domain,国外社交,no-resolve
   - RULE-SET,facebook_domain,国外社交,no-resolve
@@ -738,26 +733,26 @@ rules:
   - RULE-SET,whatsapp_domain,国外社交,no-resolve
   - RULE-SET,google_domain,Google,no-resolve
 
-  # === 11｜游戏平台 ===
+  # === 10｜游戏平台 ===
   - RULE-SET,epic_domain,游戏平台,no-resolve
   - RULE-SET,sony_domain,游戏平台,no-resolve
   - RULE-SET,games_domain,游戏平台,no-resolve
   - RULE-SET,nintendo_domain,游戏平台,no-resolve
 
-  # === 12｜系统服务、通用媒体和购物 ===
+  # === 11｜系统服务、通用媒体和购物 ===
   - RULE-SET,microsoft_domain,Microsoft,no-resolve
   - RULE-SET,apple_domain,Apple,no-resolve
   - DOMAIN-SUFFIX,media-amazon.com,海淘
   - RULE-SET,global_media_domain,国外媒体,no-resolve
   - RULE-SET,shopping_domain,海淘
 
-  # === 13｜CDN 和通用代理 ===
+  # === 12｜CDN 和通用代理 ===
   - RULE-SET,cdn_domain,CDN
   - RULE-SET,cdn_skk,CDN,no-resolve
   - RULE-SET,geolocation-!cn,Proxy,no-resolve
   - RULE-SET,r59_gfw,Proxy,no-resolve
 
-  # === 14｜按 IP 分流，最后用 Final 兜底 ===
+  # === 13｜按 IP 分流，最后用 Final 兜底 ===
   - RULE-SET,telegram_asn,Telegram
   - RULE-SET,telegram_ip,Telegram
   - RULE-SET,r62_domestic,DIRECT
@@ -809,12 +804,6 @@ rule-providers:
     behavior: classical
     format: text
     url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/sg.list
-  custom_eu:
-    type: http
-    interval: 86400
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/eu.list
   custom_direct:
     type: http
     interval: 86400

@@ -28,6 +28,7 @@ DOMAIN-SUFFIX,amemv.com
 DOMAIN-SUFFIX,v4.plex.tv
 
 # Steam 游戏下载
-DOMAIN-SUFFIX,steamcontent.com
-DOMAIN,steampipe.akamaized.net
+# Surge 需要 extended-matching 保持与原先本地规则相同的行为；其他客户端忽略该参数。
+DOMAIN-SUFFIX,steamcontent.com,extended-matching
+DOMAIN,steampipe.akamaized.net,extended-matching
 
