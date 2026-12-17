@@ -1,0 +1,4 @@
+# Generated from Rules/Source/Google/custom.txt by tools/generate_rules.py. Do not edit.
+
+# 要优先走 Google 的域名，每行写一个，也会匹配它的子域名。
+host-suffix, ggpht.com, proxy

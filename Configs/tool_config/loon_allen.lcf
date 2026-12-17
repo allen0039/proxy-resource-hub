@@ -149,8 +149,6 @@ IP-CIDR,192.168.50.0/24,DIRECT,no-resolve
 DOMAIN-SUFFIX,api.flyapi.tech,美国节点
 DOMAIN-SUFFIX,nodeseek.com,日本节点
 DOMAIN,rfc.uhdnow.com,RFC节点
-# ggpht.com 走 Google，优先于地区 us.list。
-DOMAIN-SUFFIX,ggpht.com,Google
 DOMAIN-SUFFIX,ytimg.com,YouTube
 DOMAIN-SUFFIX,steamcontent.com,DIRECT
 DOMAIN,steampipe.akamaized.net,DIRECT
@@ -255,6 +253,7 @@ FINAL,Final
 # 使用已发布的原生列表及兼容的 SKK 经典规则；纯 DOMAIN-SET 文件不直接订阅。
 # 对齐 Surge；日本/美国优选使用 Loon 原生 url-test，并非顺序 fallback。
 https://ruleset.skk.moe/List/non_ip/lan.conf, policy=DIRECT, tag=局域网域名, enabled=true
+https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Google/custom.list, policy=Google, tag=Google 自定义, enabled=true
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/hk.list, policy=香港节点, tag=地区分流·香港, enabled=true
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/us.list, policy=美国节点, tag=地区分流·美国, enabled=true
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/jp.list, policy=日本节点, tag=地区分流·日本, enabled=true

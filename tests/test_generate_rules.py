@@ -177,7 +177,7 @@ class RuleGeneratorTests(unittest.TestCase):
         generator = load_generator()
         outputs = generator.build_outputs(ROOT)
 
-        self.assertEqual(57, len(outputs))
+        self.assertEqual(62, len(outputs))
         for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
             for ruleset in ("ai", "direct-ai"):
                 expected = ROOT / "Rules" / client / "AI" / f"{ruleset}.list"
@@ -599,6 +599,19 @@ class RuleGeneratorTests(unittest.TestCase):
             with self.subTest(client="Egern", domain=domain):
                 self.assertIn(f'  - "{domain}"', outputs[egern_path])
 
+    def test_ggpht_is_in_google_custom_instead_of_us_rules(self):
+        outputs = load_generator().build_outputs(ROOT)
+        for client in (*REGIONAL_CLIENTS, "Egern"):
+            with self.subTest(client=client):
+                directory = ROOT / "Rules" / client
+                extension = "yaml" if client == "Egern" else "list"
+                expected = {
+                    "Egern": '  - "ggpht.com"',
+                    "QuantumultX": "host-suffix, ggpht.com, proxy",
+                }.get(client, "DOMAIN-SUFFIX,ggpht.com")
+                self.assertIn(expected, outputs[directory / "Google" / f"custom.{extension}"].splitlines())
+                self.assertNotIn("ggpht.com", outputs[directory / "Custom" / f"us.{extension}"])
+
     def test_pt_outputs_are_generated_for_every_client(self):
         generator = load_generator()
         outputs = generator.build_outputs(ROOT)
@@ -671,6 +684,7 @@ class RuleGeneratorTests(unittest.TestCase):
             (google_dir / "gemini.txt").write_text(
                 "gemini.google.com\n", encoding="utf-8"
             )
+            (google_dir / "custom.txt").write_text("ggpht.com\n", encoding="utf-8")
             pt_dir = root / "Rules" / "Source" / "PT"
             pt_dir.mkdir(parents=True)
             (pt_dir / "Domain.txt").write_text(
@@ -699,7 +713,7 @@ class RuleGeneratorTests(unittest.TestCase):
             root = Path(tmp)
             source_specs = (
                 ("AI", ("ai", "direct-ai")),
-                ("Google", ("gemini",)),
+                ("Google", ("gemini", "custom")),
                 ("PT", ("Domain",)),
                 ("shop", ("shopping",)),
             )

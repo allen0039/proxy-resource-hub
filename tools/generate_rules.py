@@ -11,6 +11,7 @@ RULESET_SPECS = (
     ("AI", "ai", None),
     ("AI", "direct-ai", None),
     ("Google", "gemini", None),
+    ("Google", "custom", None),
     ("PT", "Domain", None),
     ("shop", "shopping", None),
 )

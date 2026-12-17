@@ -9,6 +9,8 @@
 
 > Gemini / Google AI 规则由 `Rules/Source/Google/gemini.txt` 维护，并生成四端 `Google/gemini.list` 远程订阅；六份模板只保留 `gemini.google.com` 本地精确兜底，支持该远程规则的客户端会在通用 AI 规则之前加载。
 
+> `ggpht.com` 及其子域名使用 `Google/custom` 远程规则，优先于地区分流。以后要加入其他域名，在 `Rules/Source/Google/custom.txt` 每行写一个即可，不用逐个改配置。
+
 ## 先安装客户端
 
 ### Apple 客户端

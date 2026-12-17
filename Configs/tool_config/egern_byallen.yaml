@@ -726,8 +726,8 @@ rules:
 - domain:
     match: rfc.uhdnow.com
     policy: RFC节点
-- domain_suffix:
-    match: ggpht.com
+- rule_set:
+    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Google/custom.yaml
     policy: Google
 - domain_suffix:
     match: ytimg.com

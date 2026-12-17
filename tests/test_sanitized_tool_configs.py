@@ -1126,6 +1126,16 @@ default_proxy_group: Proxy
                     entries = re.findall(rf"(?m)^{prefix},.*enabled=(true|false)", text)
                     self.assertEqual(list(zip(names, ["true", "false", "false", "false"])), entries)
 
+    def test_google_custom_has_priority_over_regional_rules(self):
+        for name in routing.CLIENTS:
+            with self.subTest(name=name):
+                urls = routing.remote(name)
+                google = routing.remote_index(name, '/Google/custom.')
+                regional = routing.remote_index(name, '/Custom/hk.')
+                self.assertEqual('Google', urls[google][1])
+                self.assertLess(google, regional)
+                self.assertNotIn(('DOMAIN-SUFFIX', 'ggpht.com', 'Google'), routing.local(name))
+
     def test_committed_outputs_use_owned_ai_priority_layer(self):
         for name in routing.CLIENTS:
             urls=routing.remote(name)
