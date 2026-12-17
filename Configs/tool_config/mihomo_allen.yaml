@@ -615,6 +615,8 @@ proxy-groups:
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png
 ## 分流规则
 rules:
+  # 从上往下匹配，命中第一条就停止。指定走法放前面，通用规则放后面。
+  # === 01｜Tailscale 和指定网站 ===
   # Tailscale 第 3 步：删掉下一行的「# 」。重新载入后，用设备的完整 *.ts.net 地址验证。
   # - DOMAIN-SUFFIX,ts.net,Tailscale
   # 家庭子网直连示例（默认关闭）：仅在需要时替换成自己的实际网段，再取消下一行注释。
@@ -625,8 +627,12 @@ rules:
   - DOMAIN,rfc.uhdnow.com,RFC节点
   - DOMAIN-SUFFIX,ggpht.com,Google
   - DOMAIN-SUFFIX,ytimg.com,YouTube
+
+  # === 02｜Steam 下载直连 ===
   - DOMAIN-SUFFIX,steamcontent.com,DIRECT
   - DOMAIN,steampipe.akamaized.net,DIRECT
+
+  # === 03｜国内应用的域名查询直连 ===
   - DOMAIN-SUFFIX,amdc.m.taobao.com,DIRECT
   - DOMAIN-SUFFIX,amdcopen.m.taobao.com,DIRECT
   - DOMAIN,httpdns.alicdn.com,DIRECT
@@ -652,6 +658,9 @@ rules:
   - DOMAIN,dns.weibo.cn,DIRECT
   - DOMAIN,dns.weixin.qq.com,DIRECT
   - DOMAIN,dns.weixin.qq.com.cn,DIRECT
+
+  # === 04｜内网、地区指定、AI 直连和 PT ===
+  # 已知是内网 IP 时先直连，不等到最后的 IP 分流。
   - RULE-SET,private_ip,DIRECT,no-resolve
   - RULE-SET,r02_lan,DIRECT
   - RULE-SET,custom_hk,香港节点
@@ -664,11 +673,15 @@ rules:
   - RULE-SET,pt_domain,日本节点
   - RULE-SET,china_telecom,DIRECT,no-resolve
   - DOMAIN-SUFFIX,pool.ntp.org,DIRECT
+
+  # === 05｜Apple 服务和通知 ===
   - RULE-SET,r13_PrivateRelay,Apple
   - DOMAIN-SUFFIX,apple-dns.net,DIRECT
   - RULE-SET,icloud,DIRECT,no-resolve
   - DOMAIN-SUFFIX,push.apple.com,DIRECT
   - DOMAIN-SUFFIX,apple-relay.apple.com,Apple
+
+  # === 06｜广告拦截和例外 ===
   - RULE-SET,r15_reject,REJECT
   - RULE-SET,r16_reject,REJECT,no-resolve
   - RULE-SET,r17_reject-no-drop,REJECT
@@ -679,6 +692,8 @@ rules:
   - DOMAIN,ntb.lanjie100.com,REJECT
   - DOMAIN,msmp.abchina.com.cn,REJECT
   - IP-CIDR,180.76.76.200/32,REJECT,no-resolve
+
+  # === 07｜国内媒体、测速和系统下载 ===
   - RULE-SET,biliintl_domain,哔哩哔哩,no-resolve
   - RULE-SET,cn_media_domain,国内媒体,no-resolve
   - RULE-SET,r20_domestic,DIRECT
@@ -686,6 +701,8 @@ rules:
   - RULE-SET,r22_apple_cdn,DIRECT
   - RULE-SET,r23_microsoft_cdn,DIRECT,no-resolve
   - RULE-SET,apple_cn_domain,DIRECT,no-resolve
+
+  # === 08｜Gemini、AI 和开发服务 ===
   - RULE-SET,gemini,Google
   - DOMAIN-SUFFIX,safebrowsing.google.com,Google
   - DOMAIN-SUFFIX,github.io,开发服务
@@ -699,6 +716,8 @@ rules:
   - RULE-SET,ai,AI,no-resolve
   - RULE-SET,github_domain,开发服务,no-resolve
   - RULE-SET,docker,开发服务,no-resolve
+
+  # === 09｜媒体、网盘和支付 ===
   - RULE-SET,youtube_domain,YouTube,no-resolve
   - RULE-SET,onedrive_domain,OneDrive,no-resolve
   - RULE-SET,tiktok_domain,TikTok,no-resolve
@@ -710,6 +729,8 @@ rules:
   - RULE-SET,porn_domain,特殊媒体,no-resolve
   - RULE-SET,paypal_domain,PayPal,no-resolve
   - RULE-SET,spotify_domain,Spotify,no-resolve
+
+  # === 10｜社交服务和通用 Google ===
   - RULE-SET,telegram_domain,Telegram,no-resolve
   - RULE-SET,twitter_domain,国外社交,no-resolve
   - RULE-SET,facebook_domain,国外社交,no-resolve
@@ -717,27 +738,36 @@ rules:
   - RULE-SET,threads_domain,国外社交,no-resolve
   - RULE-SET,whatsapp_domain,国外社交,no-resolve
   - RULE-SET,google_domain,Google,no-resolve
+
+  # === 11｜游戏平台 ===
   - RULE-SET,epic_domain,游戏平台,no-resolve
   - RULE-SET,sony_domain,游戏平台,no-resolve
   - RULE-SET,games_domain,游戏平台,no-resolve
   - RULE-SET,nintendo_domain,游戏平台,no-resolve
+
+  # === 12｜系统服务、通用媒体和购物 ===
   - RULE-SET,microsoft_domain,Microsoft,no-resolve
   - RULE-SET,apple_domain,Apple,no-resolve
   - DOMAIN-SUFFIX,media-amazon.com,海淘
   - RULE-SET,global_media_domain,国外媒体,no-resolve
   - RULE-SET,shopping_domain,海淘
+
+  # === 13｜CDN 和通用代理 ===
   - RULE-SET,cdn_domain,CDN
   - RULE-SET,cdn_skk,CDN,no-resolve
   - RULE-SET,geolocation-!cn,Proxy,no-resolve
   - RULE-SET,r59_gfw,Proxy,no-resolve
+
+  # === 14｜按 IP 分流，最后用 Final 兜底 ===
   - RULE-SET,telegram_asn,Telegram
   - RULE-SET,telegram_ip,Telegram
   - RULE-SET,r62_domestic,DIRECT
   - RULE-SET,cn_ip,DIRECT
-  - RULE-SET,private_ip,DIRECT,no-resolve
+  # 内网地址已在前面的“内网、地区指定、AI 直连和 PT”区块处理。
   - GEOIP,CN,DIRECT
   - MATCH,Final
 rule-providers:
+  # 这里只填规则集的下载地址；分流顺序看上面的 rules。
   private_ip:
     type: http
     interval: 86400
