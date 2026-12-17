@@ -69,7 +69,7 @@ DEVELOPMENT_ICON_URL = (
     "IconSet/Color/GitHub.png"
 )
 HOME_POLICY_NAME = "家宽节点"
-HOME_POLICY_REGEX = r"(?i)(家用|家庭|家宽|\bISP\b)"
+HOME_POLICY_REGEX = r"(?i)(家用|家庭|家宽|verizon$|blossom|\bISP\b)"
 HOME_ICON_URL = (
     "https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/"
     "icons/home.png"
@@ -737,18 +737,25 @@ default_proxy_group: Proxy
                 self.assertEqual(1, len(home_lines))
                 self.assertIn(HOME_ICON_URL, home_lines[0])
                 if name == "quantumultx_allen.conf":
-                    self.assertIn("server-tag-regex=(?i)(家宽|verizon$)", home_lines[0])
+                    self.assertIn("server-tag-regex=(?i)(家宽|verizon$|blossom)", home_lines[0])
                 elif name == "loon_allen.lcf":
                     self.assertIn("select,家宽,", home_lines[0])
-                    self.assertIn('家宽 = NameRegex, FilterKey = "(?i)(家宽|verizon$)"', text)
+                    self.assertIn('家宽 = NameRegex, FilterKey = "(?i)(家宽|verizon$|blossom)"', text)
                 else:
                     self.assertIn("select,", home_lines[0])
-                    self.assertIn("policy-regex-filter=(?i)(家宽|verizon$)", home_lines[0])
+                    self.assertIn("policy-regex-filter=(?i)(家宽|verizon$|blossom)", home_lines[0])
                 if name == "loon_allen.lcf":
                     expression = re.search(r'(?m)^家宽 = NameRegex, FilterKey = "([^"]+)"', text)[1]
                 else:
                     expression = re.search(r'(?:server-tag-regex|policy-regex-filter)=([^,]+)', home_lines[0])[1]
-                for sample in ("美国 家宽 01", "美国01-verizon", "美国01-Verizon", "美国01-VERIZON"):
+                for sample in (
+                    "美国 家宽 01",
+                    "美国01-verizon",
+                    "美国01-Verizon",
+                    "美国01-VERIZON",
+                    "Blossom-HK-01",
+                    "blossom 01",
+                ):
                     with self.subTest(name=name, home=sample):
                         self.assertRegex(sample, re.compile(expression))
                 for sample in ("普通节点", "verizon-US01", "美国01-verizon-备用"):
@@ -765,7 +772,7 @@ default_proxy_group: Proxy
         home = groups[HOME_POLICY_NAME]
         self.assertEqual("select", home["type"])
         self.assertTrue(home["include-all"])
-        self.assertEqual("(?i)(家宽|verizon$)", home["filter"])
+        self.assertEqual("(?i)(家宽|verizon$|blossom)", home["filter"])
         self.assertEqual(HOME_ICON_URL, home["icon"])
         self.assertIn(HOME_POLICY_NAME, groups["AI"]["proxies"])
         self.assertIn(HOME_POLICY_NAME, groups["Final"]["proxies"])
@@ -783,7 +790,14 @@ default_proxy_group: Proxy
             ("mihomo_allen.yaml", home["filter"]),
             ("egern_byallen.yaml", egern_groups["家宽"]["filter"]),
         ):
-            for sample in ("美国 家宽 01", "美国01-verizon", "美国01-Verizon", "美国01-VERIZON"):
+            for sample in (
+                "美国 家宽 01",
+                "美国01-verizon",
+                "美国01-Verizon",
+                "美国01-VERIZON",
+                "Blossom-HK-01",
+                "blossom 01",
+            ):
                 with self.subTest(name=name, home=sample):
                     self.assertRegex(sample, re.compile(expression))
             for sample in ("普通节点", "verizon-US01", "美国01-verizon-备用"):
