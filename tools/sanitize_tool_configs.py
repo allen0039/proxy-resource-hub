@@ -20,7 +20,6 @@ OUTPUT_NAMES = {
     "quantumult_byallen.conf": "quantumultx_allen.conf",
     "allenloon.lcf": "loon_allen.lcf",
     "mihomo_byallen_no-tailscale.yaml": "mihomo_allen_no-tailscale.yaml",
-    "Surge-iPhone-no-tailscale.conf": "surge_iphone_allen_no-tailscale.conf",
 }
 CONFIG_NAMES = set(OUTPUT_NAMES.values())
 SUBSCRIPTION_URL_PLACEHOLDER = "获取到的订阅链接"
@@ -267,6 +266,13 @@ def sanitize_surge(text: str, slug: str) -> str:
                 "# 请在本机配置代理节点。",
                 proxy_marker,
             )
+            if slug == "surge-iphone" and line.strip() in {
+                "# Tailnet = tailscale, section-name=home-tailnet",
+                "# [Tailscale home-tailnet]",
+                "# interactive-login = true",
+                "# hostname = surge-iphone",
+            }:
+                output.append(line)
             continue
         if current == "rule" and _is_nonpublic_ip_routing_rule(line):
             continue
@@ -1185,7 +1191,6 @@ def generate(
         "mihomo_byallen.yaml": sanitize_mihomo,
         "egern_byallen.yaml": sanitize_egern,
         "mihomo_byallen_no-tailscale.yaml": sanitize_mihomo,
-        "Surge-iPhone-no-tailscale.conf": lambda text: sanitize_surge(text, "surge-iphone"),
     }
     policy = load_privacy_policy(source_dir, privacy_file)
     outputs: dict[str, str] = {}

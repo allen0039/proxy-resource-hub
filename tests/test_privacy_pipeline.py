@@ -62,13 +62,30 @@ rule-providers: {{}}
         with self.assertRaises(sanitizer.SanitizationError):
             sanitizer.sanitize_mihomo("proxy-providers: [\nprivate-secret")
 
-    def test_all_eight_outputs_are_validated(self):
+    def test_all_seven_outputs_are_validated(self):
         outputs = {
             name: (ROOT / "Configs/tool_config" / name).read_text()
             for name in sanitizer.CONFIG_NAMES
         }
-        self.assertEqual(8, len(outputs))
+        self.assertEqual(7, len(outputs))
         sanitizer.validate_sanitized_outputs(outputs)
+
+    def test_surge_iphone_preserves_only_safe_tailscale_examples(self):
+        template = (ROOT / "Configs/tool_config/surge_iphone_allen.conf").read_text()
+        source = template.replace("[Proxy]", "[Proxy]\n# hostname = private-host")
+        source = source.replace("[Rule]", "[Rule]\n# IP-CIDR,192.168.50.0/24,Tailscale策略,no-resolve")
+        output = sanitizer.sanitize_surge(source, "surge-iphone")
+        for line in (
+            "# Tailnet = tailscale, section-name=home-tailnet",
+            "# [Tailscale home-tailnet]",
+            "# hostname = surge-iphone",
+            "# Tailscale策略 = select, Tailnet",
+            "# DOMAIN-SUFFIX,ts.net,Tailscale策略",
+        ):
+            self.assertIn(line, output)
+        self.assertNotRegex(output, r"(?m)^(?:Tailnet\s*=|\[Tailscale |Tailscale策略\s*=)")
+        self.assertNotIn("private-host", output)
+        self.assertNotIn("192.168.50.0/24,Tailscale策略", output)
 
     def test_private_policy_drops_rules_without_touching_sources(self):
         with tempfile.TemporaryDirectory() as temporary:
