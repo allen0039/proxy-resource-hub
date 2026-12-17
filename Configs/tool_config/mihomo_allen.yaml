@@ -454,10 +454,10 @@ proxy-groups:
   - name: 开发服务
     type: select
     proxies:
+      - 美国节点
       - 香港节点
       - 日本节点
       - 新加坡节点
-      - 美国节点
       - 台湾节点
       - 欧洲节点
       - 其他地区
@@ -599,13 +599,6 @@ proxy-groups:
     empty-fallback: DIRECT
     filter: (?i)(家宽|verizon$|blossom)
     icon: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/icons/home.png
-  # 独立入口：在客户端策略页选择此组即可触发/查看 Tailscale 连接。
-  - name: Tailscale策略
-    type: select
-    include-all: true
-    empty-fallback: DIRECT
-    filter: ^Tailscale$
-    icon: https://tailscale.com/favicon.ico
   - name: 全部节点
     type: select
     include-all: true
@@ -614,7 +607,7 @@ proxy-groups:
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png
 ## 分流规则
 rules:
-  - DOMAIN-SUFFIX,ts.net,Tailscale策略
+  - DOMAIN-SUFFIX,ts.net,Tailscale
   - DOMAIN-SUFFIX,tailscale.com,DIRECT
   - DOMAIN-SUFFIX,api.flyapi.tech,美国节点
   - DOMAIN-SUFFIX,nodeseek.com,日本节点

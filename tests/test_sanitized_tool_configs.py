@@ -968,7 +968,11 @@ default_proxy_group: Proxy
         for name in sorted(load_sanitizer().CONFIG_NAMES):
             with self.subTest(name=name):
                 groups = routing.groups(name)
-                self.assertIn("开发服务", groups)
+                self.assertEqual("美国节点", groups["开发服务"][0])
+                if not name.startswith("surge"):
+                    self.assertNotIn("Tailscale策略", groups)
+                if name == "mihomo_allen.yaml":
+                    self.assertIn(("DOMAIN-SUFFIX", "ts.net", "Tailscale"), routing.local(name))
                 self.assertIn("台湾节点", groups["国外媒体"])
                 self.assertTrue({"GitHub", "Docker", "巴哈姆特"}.isdisjoint(groups))
                 self.assertIn(DEVELOPMENT_ICON_URL, routing.read(name))

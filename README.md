@@ -30,12 +30,11 @@
 
 ### Mihomo Tailscale
 
-启用版包含 `type: tailscale` 出口和独立的 `Tailscale策略` 组。首次使用前：
+启用版保留内置 `type: tailscale` 出口，不再使用单独的策略组。首次使用前：
 
 - 将 `auth-key: CHANGE_ME` 换成自己的短期或受限密钥；
 - 按需修改 `hostname` 和 `state-dir`；
-- 在客户端策略页选择 `Tailscale策略` 中的 Tailscale；
-- `ts.net`、`100.64.0.0/10` 和家庭局域网规则会指向该策略组。
+- `ts.net` 规则会直接使用 `Tailscale` 出口，无须在策略页选择。
 
 无 Tailscale 需求请直接使用 `mihomo_allen_no-tailscale.yaml`。Mihomo 安卓端对内置 Tailscale 出口的延迟测速支持取决于内核版本，测速失败不等于连接不可用，应通过实际访问 Tailscale 设备验证。
 

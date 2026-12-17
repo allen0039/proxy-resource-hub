@@ -445,10 +445,10 @@ proxy-groups:
   - name: 开发服务
     type: select
     proxies:
+      - 美国节点
       - 香港节点
       - 日本节点
       - 新加坡节点
-      - 美国节点
       - 台湾节点
       - 欧洲节点
       - 其他地区
