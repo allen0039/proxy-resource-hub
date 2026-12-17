@@ -642,7 +642,6 @@ rules:
   - RULE-SET,custom_de,欧洲节点
   - RULE-SET,custom_direct,DIRECT
   - RULE-SET,direct-ai,DIRECT
-  - RULE-SET,personal_domain,DIRECT
   - RULE-SET,pt_domain,日本节点
   - RULE-SET,china_telecom,DIRECT,no-resolve
   - DOMAIN-SUFFIX,pool.ntp.org,DIRECT
@@ -737,31 +736,31 @@ rule-providers:
     interval: 86400
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Regional/hk.list
+    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/hk.list
   custom_us:
     type: http
     interval: 86400
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Regional/us.list
+    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/us.list
   custom_jp:
     type: http
     interval: 86400
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Regional/jp.list
+    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/jp.list
   custom_sg:
     type: http
     interval: 86400
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Regional/sg.list
+    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/sg.list
   custom_de:
     type: http
     interval: 86400
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Regional/de.list
+    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/de.list
   custom_direct:
     type: http
     interval: 86400
@@ -774,12 +773,6 @@ rule-providers:
     behavior: classical
     format: text
     url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/AI/direct-ai.list
-  personal_domain:
-    type: http
-    interval: 86400
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Personal/Domain.list
   pt_domain:
     type: http
     interval: 86400

@@ -145,12 +145,12 @@ class RuleGeneratorTests(unittest.TestCase):
             for slug in REGIONAL_SLUGS:
                 with self.subTest(client=client, slug=slug):
                     self.assertIn(
-                        f"{base_url}/{client}/Regional/{slug}.list", readme
+                        f"{base_url}/{client}/Custom/{slug}.list", readme
                     )
             for slug in RETIRED_REGIONAL_SLUGS:
                 with self.subTest(client=client, retired_slug=slug):
                     self.assertNotIn(
-                        f"{base_url}/{client}/Regional/{slug}.list", readme
+                        f"{base_url}/{client}/Custom/{slug}.list", readme
                     )
 
     def test_local_configuration_documentation_describes_embedded_custom_rules(self):
@@ -162,7 +162,7 @@ class RuleGeneratorTests(unittest.TestCase):
         self.assertIn("Rules/Source/allenrules/", config_readme)
         self.assertIn("六个源文件", config_readme)
         self.assertNotIn("Rules/Source/Custom/allenrules.list", config_readme)
-        self.assertIn("一条 Custom DIRECT 与五条 Regional 规则", config_readme)
+        self.assertIn("`Custom` 下的一条直连与五条地区规则", config_readme)
         self.assertNotIn("地区优选订阅", config_readme)
         self.assertNotIn("*-auto", config_readme)
         self.assertNotIn(
@@ -177,7 +177,7 @@ class RuleGeneratorTests(unittest.TestCase):
         generator = load_generator()
         outputs = generator.build_outputs(ROOT)
 
-        self.assertEqual(62, len(outputs))
+        self.assertEqual(57, len(outputs))
         for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
             for ruleset in ("ai", "direct-ai"):
                 expected = ROOT / "Rules" / client / "AI" / f"{ruleset}.list"
@@ -249,7 +249,7 @@ class RuleGeneratorTests(unittest.TestCase):
             for slug in REGIONAL_POLICY_FILES.values():
                 with self.subTest(client=client, slug=slug):
                     self.assertIn(
-                        ROOT / "Rules" / client / "Regional" / f"{slug}.list",
+                        ROOT / "Rules" / client / "Custom" / f"{slug}.list",
                         outputs,
                     )
 
@@ -262,7 +262,7 @@ class RuleGeneratorTests(unittest.TestCase):
             for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
                 with self.subTest(policy=policy, client=client):
                     content = outputs[
-                        ROOT / "Rules" / client / "Regional" / f"{slug}.list"
+                        ROOT / "Rules" / client / "Custom" / f"{slug}.list"
                     ]
                     self.assertTrue(content.startswith(custom_header(policy)))
                     if client == "QuantumultX":
@@ -285,7 +285,7 @@ class RuleGeneratorTests(unittest.TestCase):
         for slug in RETIRED_REGIONAL_SLUGS:
             for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
                 with self.subTest(client=client, slug=slug):
-                    path = ROOT / "Rules" / client / "Regional" / f"{slug}.list"
+                    path = ROOT / "Rules" / client / "Custom" / f"{slug}.list"
                     self.assertNotIn(path, outputs)
                     self.assertFalse(path.exists())
 
@@ -328,10 +328,9 @@ class RuleGeneratorTests(unittest.TestCase):
                     )
                     try:
                         after = generator.build_outputs(root)
-                        directory = "Custom" if policy == "DIRECT" else "Regional"
                         changed = set()
                         for client in REGIONAL_CLIENTS:
-                            path = root / "Rules" / client / directory / f"{slug}.list"
+                            path = root / "Rules" / client / "Custom" / f"{slug}.list"
                             changed.add(path)
                             extra = tuple(
                                 f"{QX_CUSTOM_TYPES[kind]}, {value}, proxy"
@@ -339,7 +338,7 @@ class RuleGeneratorTests(unittest.TestCase):
                                 for kind, value in additions
                             )
                             self.assertEqual(rule_lines(before[path]) + extra, rule_lines(after[path]))
-                        path = root / "Rules" / "Egern" / directory / f"{slug}.yaml"
+                        path = root / "Rules" / "Egern" / "Custom" / f"{slug}.yaml"
                         changed.add(path)
                         expected_yaml = yaml.safe_load(before[path]) or {}
                         fields = ("domain_set", "domain_suffix_set", "domain_keyword_set")
@@ -532,36 +531,10 @@ class RuleGeneratorTests(unittest.TestCase):
             ),
         )
 
-    def test_personal_sites_outputs_are_generated_for_every_client(self):
-        generator = load_generator()
-        outputs = generator.build_outputs(ROOT)
-        source = ROOT / "Rules" / "Source" / "Personal" / "Domain.txt"
-        old_source = ROOT / "Rules" / "Source" / "Personal" / "sites.txt"
-        expected_domains = ("placeholder.invalid",)
-
-        self.assertTrue(source.exists())
-        self.assertFalse(old_source.exists())
-        for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
-            path = ROOT / "Rules" / client / "Personal" / "Domain.list"
-            old_path = ROOT / "Rules" / client / "Personal" / "sites.list"
-            self.assertIn(path, outputs)
-            self.assertNotIn(old_path, outputs)
-            self.assertFalse(old_path.exists())
-            content = outputs[path]
-            rule_lines = tuple(
-                line
-                for line in content.splitlines()
-                if line and not line.startswith("#")
-            )
-            if client == "QuantumultX":
-                expected_lines = tuple(
-                    f"host-suffix, {domain}, proxy" for domain in expected_domains
-                )
-            else:
-                expected_lines = tuple(
-                    f"DOMAIN-SUFFIX,{domain}" for domain in expected_domains
-                )
-            self.assertEqual(expected_lines, rule_lines)
+    def test_retired_rule_directories_are_not_generated(self):
+        outputs = load_generator().build_outputs(ROOT)
+        self.assertFalse(any({"Personal", "Regional"}.intersection(path.parts)
+                             for path in outputs))
 
     def test_ai_priority_domains_are_generated_for_every_client(self):
         generator = load_generator()
@@ -684,11 +657,6 @@ class RuleGeneratorTests(unittest.TestCase):
             (google_dir / "gemini.txt").write_text(
                 "gemini.google.com\n", encoding="utf-8"
             )
-            personal_dir = root / "Rules" / "Source" / "Personal"
-            personal_dir.mkdir(parents=True)
-            (personal_dir / "Domain.txt").write_text(
-                "example.com\n", encoding="utf-8"
-            )
             pt_dir = root / "Rules" / "Source" / "PT"
             pt_dir.mkdir(parents=True)
             (pt_dir / "Domain.txt").write_text(
@@ -718,7 +686,6 @@ class RuleGeneratorTests(unittest.TestCase):
             source_specs = (
                 ("AI", ("ai", "direct-ai")),
                 ("Google", ("gemini",)),
-                ("Personal", ("Domain",)),
                 ("PT", ("Domain",)),
                 ("shop", ("shopping",)),
             )
@@ -761,7 +728,7 @@ class RuleGeneratorTests(unittest.TestCase):
 
         for path, content in outputs.items():
             rule_lines = [line for line in content.splitlines() if line and not line.startswith("#")]
-            if "Regional" in path.parts or "Custom" in path.parts:
+            if "Custom" in path.parts:
                 continue
             if "Egern" in path.parts:
                 self.assertEqual("domain_suffix_set:", rule_lines[0])

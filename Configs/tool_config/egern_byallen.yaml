@@ -842,28 +842,25 @@ rules:
     policy: DIRECT
     update_interval: 86400
 - rule_set:
-    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Regional/hk.yaml
+    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Custom/hk.yaml
     policy: 香港节点
 - rule_set:
-    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Regional/us.yaml
+    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Custom/us.yaml
     policy: 美国节点
 - rule_set:
-    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Regional/jp.yaml
+    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Custom/jp.yaml
     policy: 日本节点
 - rule_set:
-    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Regional/sg.yaml
+    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Custom/sg.yaml
     policy: 新加坡节点
 - rule_set:
-    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Regional/de.yaml
+    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Custom/de.yaml
     policy: 欧洲节点
 - rule_set:
     match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Custom/direct.yaml
     policy: DIRECT
 - rule_set:
     match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/AI/direct-ai.yaml
-    policy: DIRECT
-- rule_set:
-    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Personal/Domain.yaml
     policy: DIRECT
 - rule_set:
     match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/PT/Domain.yaml

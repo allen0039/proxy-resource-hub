@@ -619,18 +619,11 @@ default_proxy_group: Proxy
 
         for name in ("surge_mac_allen.conf", "surge_iphone_allen.conf"):
             self.assertRegex(outputs[name], r"direct-ai\.list,DIRECT(?:,|\n)")
-            self.assertRegex(
-                outputs[name], r"Personal/Domain\.list,DIRECT(?:,|\n)"
-            )
             self.assertEqual(1, outputs[name].count(SURGE_PT_URL))
             self.assertIn(f"RULE-SET,{SURGE_PT_URL},日本节点", outputs[name])
         self.assertRegex(
             outputs["quantumultx_allen.conf"],
             r"direct-ai\.list[^\n]*force-policy=direct",
-        )
-        self.assertRegex(
-            outputs["quantumultx_allen.conf"],
-            r"Personal/Domain\.list[^\n]*force-policy=direct",
         )
         self.assertEqual(1, outputs["quantumultx_allen.conf"].count(QX_PT_URL))
         self.assertRegex(
@@ -639,9 +632,6 @@ default_proxy_group: Proxy
         )
         self.assertRegex(
             outputs["loon_allen.lcf"], r"direct-ai\.list[^\n]*policy=DIRECT"
-        )
-        self.assertRegex(
-            outputs["loon_allen.lcf"], r"Personal/Domain\.list[^\n]*policy=DIRECT"
         )
         self.assertEqual(1, outputs["loon_allen.lcf"].count(LOON_PT_URL))
         self.assertRegex(
@@ -652,9 +642,6 @@ default_proxy_group: Proxy
         self.assertEqual(1, mihomo["rules"].count("RULE-SET,direct-ai,DIRECT"))
         self.assertIn("direct-ai", mihomo["rule-providers"])
         self.assertNotIn("gongyiai", combined)
-        self.assertEqual(
-            1, mihomo["rules"].count("RULE-SET,personal_domain,DIRECT")
-        )
         self.assertEqual(1, mihomo["rules"].count("RULE-SET,pt_domain,日本节点"))
         self.assertLess(
             mihomo["rules"].index("RULE-SET,pt_domain,日本节点"),
@@ -1272,7 +1259,7 @@ default_proxy_group: Proxy
         for name in ('surge_iphone_allen.conf','surge_mac_allen.conf'):
             entries=routing.remote(name)
             reject=next(i for i,(u,p) in enumerate(entries) if '/domainset/reject' in u)
-            for token in ('/Regional/hk.list','/Regional/de.list','/Custom/direct.list','/AI/direct-ai.list','/Personal/Domain.list','/PT/Domain.list'):
+            for token in ('/Custom/hk.list','/Custom/de.list','/Custom/direct.list','/AI/direct-ai.list','/PT/Domain.list'):
                 self.assertLess(next(i for i,(u,p) in enumerate(entries) if token in u),reject)
 
     def test_uu_remote_rules_are_enabled_only_for_surge_mac(self):
@@ -1301,6 +1288,13 @@ default_proxy_group: Proxy
             f"\n{loon_url}, policy=DIRECT", loon_text
         )
 
+    def test_templates_do_not_use_retired_rule_directories(self):
+        for name in CONFIG_NAMES:
+            with self.subTest(name=name):
+                text = (OUTPUT_DIR / name).read_text(encoding="utf-8")
+                self.assertNotRegex(text, r"proxy-resource-hub/main/Rules/[^/]+/(?:Regional|Personal)/")
+                self.assertNotIn("personal_domain", text)
+
     def test_retired_regional_preferred_feeds_are_absent_from_templates(self):
         for name in CONFIG_NAMES:
             text = (OUTPUT_DIR / name).read_text(encoding="utf-8")
@@ -1312,7 +1306,7 @@ default_proxy_group: Proxy
         for name in ('quantumultx_allen.conf','loon_allen.lcf'):
             entries=routing.remote(name)
             telecom=next(i for i,(u,p) in enumerate(entries) if 'ChinaTelecom' in u)
-            for token,policy in (('/Regional/hk.list','香港节点'),('/Regional/de.list','欧洲节点'),('/Custom/direct.list','DIRECT')):
+            for token,policy in (('/Custom/hk.list','香港节点'),('/Custom/de.list','欧洲节点'),('/Custom/direct.list','DIRECT')):
                 index=next(i for i,(u,p) in enumerate(entries) if token in u)
                 self.assertLess(index,telecom)
                 self.assertEqual(entries[index][1].upper(),policy.upper())

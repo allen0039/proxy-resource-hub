@@ -5,7 +5,7 @@
 > [!IMPORTANT]
 > 这些是公开脱敏模板，里面没有真实节点。必须先下载到本地，把 `获取到的订阅链接` 替换成自己的机场订阅，才能正常使用。
 
-> 仓库提供由 `Rules/Source/allenrules/` 下六个源文件派生的一条 Custom DIRECT 与五条 Regional 规则订阅。请在自己的私人副本中填写节点订阅和其他私人信息。
+> 仓库提供由 `Rules/Source/allenrules/` 下六个源文件派生的`Custom` 下的一条直连与五条地区规则订阅。请在自己的私人副本中填写节点订阅和其他私人信息。
 
 > Gemini / Google AI 规则由 `Rules/Source/Google/gemini.txt` 维护，并生成四端 `Google/gemini.list` 远程订阅；六份模板只保留 `gemini.google.com` 本地精确兜底，支持该远程规则的客户端会在通用 AI 规则之前加载。
 
@@ -48,7 +48,7 @@ App Store 链接指向应用官方商店页面。部分应用可能未在所有�
 
 | 客户端 | 自定义远程规则已接入 |
 | --- | --- |
-| Mihomo | 启用 `Custom/direct` + `Regional/{hk,us,jp,sg,de}` |
+| Mihomo | 启用 `Custom/{direct,hk,us,jp,sg,de}` |
 | Surge Mac / iPhone | 同上，对应 `Rules/Surge/` |
 | Quantumult X | 同上，对应 `Rules/QuantumultX/` |
 | Loon | 同上，对应 `Rules/Loon/` |
@@ -218,8 +218,8 @@ policy_groups:
 - 地区节点：香港、日本、新加坡、美国、台湾、德国；英国、韩国普通节点并入 `其他地区`。
 - 业务分流：Google、AI、YouTube、Telegram、Netflix、Emby、GitHub、Microsoft、Apple、TikTok、测速、CDN 等。
 - PT 站点：仓库自有 `PT/Domain` 规则默认使用 `日本节点`。
-- 默认直连：个人域名、公益 AI 和部分国内服务。
-- 远程资源：AI、PT、个人域名、CDN、媒体、游戏平台和常用服务规则。
+- 默认直连：公益 AI 和部分国内服务。
+- 远程资源：AI、PT、CDN、媒体、游戏平台和常用服务规则。
 
 `其他地区` 有节点时只显示筛选后的节点，不添加常驻 `DIRECT` 或额外的兜底策略组。Mihomo 保留 `empty-fallback: DIRECT`，仅在空组时使用直连；Surge 使用原生空组回退到 `DIRECT` 的行为，可能产生一次警告。Egern、Loon、Quantumult X 已撤回之前误加的常驻直连，但仅空组直连占位尚未确认，不能承诺与前两款等价。
 

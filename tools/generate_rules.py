@@ -11,7 +11,6 @@ RULESET_SPECS = (
     ("AI", "ai", None),
     ("AI", "direct-ai", None),
     ("Google", "gemini", None),
-    ("Personal", "Domain", None),
     ("PT", "Domain", None),
     ("shop", "shopping", None),
 )
@@ -22,11 +21,11 @@ DOMAIN_RE = re.compile(
 )
 CUSTOM_SOURCE_SPECS = (
     ("direct", "DIRECT", "Custom", "direct"),
-    ("hk", "香港节点", "Regional", "hk"),
-    ("us", "美国节点", "Regional", "us"),
-    ("jp", "日本节点", "Regional", "jp"),
-    ("sg", "新加坡节点", "Regional", "sg"),
-    ("de", "德国节点", "Regional", "de"),
+    ("hk", "香港节点", "Custom", "hk"),
+    ("us", "美国节点", "Custom", "us"),
+    ("jp", "日本节点", "Custom", "jp"),
+    ("sg", "新加坡节点", "Custom", "sg"),
+    ("de", "德国节点", "Custom", "de"),
 )
 PROCESS_RULESET_SPECS = (
     ("uuyuancheng", "Custom", ("Surge", "Loon")),
