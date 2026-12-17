@@ -72,8 +72,8 @@ rule-providers: {{}}
 
     def test_surge_iphone_preserves_only_safe_tailscale_examples(self):
         template = (ROOT / "Configs/tool_config/surge_iphone_allen.conf").read_text()
-        source = template.replace("[Proxy]", "[Proxy]\n# hostname = private-host")
-        source = source.replace("[Rule]", "[Rule]\n# IP-CIDR,192.168.50.0/24,Tailscale策略,no-resolve")
+        source = template.replace("\n[Proxy]\n", "\n[Proxy]\n# hostname = private-host\n")
+        source = source.replace("\n[Rule]\n", "\n[Rule]\n# IP-CIDR,192.168.50.0/24,Tailscale策略,no-resolve\n")
         output = sanitizer.sanitize_surge(source, "surge-iphone")
         for line in (
             "# Tailnet = tailscale, section-name=home-tailnet",

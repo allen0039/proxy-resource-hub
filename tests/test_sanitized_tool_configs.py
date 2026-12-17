@@ -854,7 +854,7 @@ default_proxy_group: Proxy
         }
         titles = {
             "egern_byallen.yaml": "# Allen 维护 - Egern 配置",
-            "surge_iphone_allen.conf": "# Allen 维护 - Surge iPhone 配置（原生 APNs 版）",
+            "surge_iphone_allen.conf": "# Allen 维护 - Surge iPhone 配置",
             "surge_mac_allen.conf": "# Allen 维护 - Surge Mac 配置",
             "loon_allen.lcf": "# Allen 维护 - Loon 配置",
             "quantumultx_allen.conf": "# Allen 维护 - Quantumult X 配置",
