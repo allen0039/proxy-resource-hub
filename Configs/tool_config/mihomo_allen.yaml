@@ -625,7 +625,7 @@ rules:
   - DOMAIN-SUFFIX,api.flyapi.tech,美国节点
   - DOMAIN-SUFFIX,nodeseek.com,日本节点
   - DOMAIN,rfc.uhdnow.com,RFC节点
-  - RULE-SET,google_custom,Google
+  - RULE-SET,google,Google
   - DOMAIN-SUFFIX,ytimg.com,YouTube
 
   # === 02｜Steam 下载直连 ===
@@ -702,8 +702,7 @@ rules:
   - RULE-SET,r23_microsoft_cdn,DIRECT,no-resolve
   - RULE-SET,apple_cn_domain,DIRECT,no-resolve
 
-  # === 08｜Gemini、AI 和开发服务 ===
-  - RULE-SET,gemini,Google
+  # === 08｜安全浏览、AI 和开发服务 ===
   - DOMAIN-SUFFIX,safebrowsing.google.com,Google
   - DOMAIN-SUFFIX,github.io,开发服务
   - DOMAIN-SUFFIX,githubassets.com,开发服务
@@ -786,12 +785,12 @@ rule-providers:
     behavior: classical
     format: text
     url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Custom/hk.list
-  google_custom:
+  google:
     type: http
     interval: 86400
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Google/custom.list
+    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Google/google.list
   custom_us:
     type: http
     interval: 86400
@@ -912,12 +911,6 @@ rule-providers:
     behavior: classical
     format: text
     url: https://ruleset.skk.moe/Clash/non_ip/apple_cn.txt
-  gemini:
-    type: http
-    interval: 86400
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Mihomo/Google/gemini.list
   ai_priority:
     type: http
     interval: 86400

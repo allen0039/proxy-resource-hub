@@ -727,7 +727,7 @@ rules:
     match: rfc.uhdnow.com
     policy: RFC节点
 - rule_set:
-    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Google/custom.yaml
+    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Google/google.yaml
     policy: Google
 - domain_suffix:
     match: ytimg.com
@@ -2691,9 +2691,6 @@ rules:
     match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/SKK/MicrosoftCDN.yaml
     policy: DIRECT
     update_interval: 86400
-- rule_set:
-    match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Google/gemini.yaml
-    policy: Google
 - domain_suffix:
     match: safebrowsing.google.com
     policy: Google

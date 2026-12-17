@@ -177,7 +177,7 @@ class RuleGeneratorTests(unittest.TestCase):
         generator = load_generator()
         outputs = generator.build_outputs(ROOT)
 
-        self.assertEqual(62, len(outputs))
+        self.assertEqual(57, len(outputs))
         for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
             for ruleset in ("ai", "direct-ai"):
                 expected = ROOT / "Rules" / client / "AI" / f"{ruleset}.list"
@@ -189,7 +189,7 @@ class RuleGeneratorTests(unittest.TestCase):
         compatibility = ROOT / "Rules" / "shop" / "shopping.list"
         self.assertNotIn(compatibility, outputs)
         self.assertFalse(compatibility.exists())
-        self.assertIn(ROOT / "Rules" / "Egern" / "Google" / "gemini.yaml", outputs)
+        self.assertIn(ROOT / "Rules" / "Egern" / "Google" / "google.yaml", outputs)
 
     def test_uu_remote_outputs_are_generated_only_for_surge_and_loon(self):
         generator = load_generator()
@@ -569,10 +569,16 @@ class RuleGeneratorTests(unittest.TestCase):
                 self.assertNotIn("deepseek.com", outputs[directory / f"ai.{extension}"])
                 self.assertIn("deepseek.com", outputs[directory / f"direct-ai.{extension}"])
 
-    def test_gemini_domains_are_generated_only_into_google_rules(self):
+    def test_google_and_gemini_share_one_feed(self):
+        domains = rule_lines((ROOT / 'Rules/Source/Google/google.txt').read_text())
+        self.assertIn('ggpht.com', domains)
+        self.assertIn('gemini.google.com', domains)
+        self.assertNotIn(('DOMAIN-SUFFIX', 'ggpht.com', '美国节点'), source_rules('美国节点'))
+
+    def test_google_domains_are_generated_only_into_google_rules(self):
         generator = load_generator()
         outputs = generator.build_outputs(ROOT)
-        source = ROOT / "Rules" / "Source" / "Google" / "gemini.txt"
+        source = ROOT / "Rules" / "Source" / "Google" / "google.txt"
         source_domains = tuple(
             line
             for line in source.read_text(encoding="utf-8").splitlines()
@@ -580,7 +586,7 @@ class RuleGeneratorTests(unittest.TestCase):
         )
 
         for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
-            google_path = ROOT / "Rules" / client / "Google" / "gemini.list"
+            google_path = ROOT / "Rules" / client / "Google" / "google.list"
             ai_path = ROOT / "Rules" / client / "AI" / "ai.list"
             self.assertIn(google_path, outputs)
             for domain in source_domains:
@@ -593,24 +599,11 @@ class RuleGeneratorTests(unittest.TestCase):
                     self.assertIn(expected, outputs[google_path])
                     self.assertNotIn(domain, outputs[ai_path])
 
-        egern_path = ROOT / "Rules" / "Egern" / "Google" / "gemini.yaml"
+        egern_path = ROOT / "Rules" / "Egern" / "Google" / "google.yaml"
         self.assertIn(egern_path, outputs)
         for domain in source_domains:
             with self.subTest(client="Egern", domain=domain):
                 self.assertIn(f'  - "{domain}"', outputs[egern_path])
-
-    def test_ggpht_is_in_google_custom_instead_of_us_rules(self):
-        outputs = load_generator().build_outputs(ROOT)
-        for client in (*REGIONAL_CLIENTS, "Egern"):
-            with self.subTest(client=client):
-                directory = ROOT / "Rules" / client
-                extension = "yaml" if client == "Egern" else "list"
-                expected = {
-                    "Egern": '  - "ggpht.com"',
-                    "QuantumultX": "host-suffix, ggpht.com, proxy",
-                }.get(client, "DOMAIN-SUFFIX,ggpht.com")
-                self.assertIn(expected, outputs[directory / "Google" / f"custom.{extension}"].splitlines())
-                self.assertNotIn("ggpht.com", outputs[directory / "Custom" / f"us.{extension}"])
 
     def test_pt_outputs_are_generated_for_every_client(self):
         generator = load_generator()
@@ -681,10 +674,9 @@ class RuleGeneratorTests(unittest.TestCase):
                 )
             google_dir = root / "Rules" / "Source" / "Google"
             google_dir.mkdir(parents=True)
-            (google_dir / "gemini.txt").write_text(
+            (google_dir / "google.txt").write_text(
                 "gemini.google.com\n", encoding="utf-8"
             )
-            (google_dir / "custom.txt").write_text("ggpht.com\n", encoding="utf-8")
             pt_dir = root / "Rules" / "Source" / "PT"
             pt_dir.mkdir(parents=True)
             (pt_dir / "Domain.txt").write_text(
@@ -713,7 +705,7 @@ class RuleGeneratorTests(unittest.TestCase):
             root = Path(tmp)
             source_specs = (
                 ("AI", ("ai", "direct-ai")),
-                ("Google", ("gemini", "custom")),
+                ("Google", ("google",)),
                 ("PT", ("Domain",)),
                 ("shop", ("shopping",)),
             )

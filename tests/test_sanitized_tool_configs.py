@@ -1126,11 +1126,13 @@ default_proxy_group: Proxy
                     entries = re.findall(rf"(?m)^{prefix},.*enabled=(true|false)", text)
                     self.assertEqual(list(zip(names, ["true", "false", "false", "false"])), entries)
 
-    def test_google_custom_has_priority_over_regional_rules(self):
+    def test_google_feed_has_priority_over_regional_rules(self):
         for name in routing.CLIENTS:
             with self.subTest(name=name):
                 urls = routing.remote(name)
-                google = routing.remote_index(name, '/Google/custom.')
+                google = routing.remote_index(name, '/Google/google.')
+                self.assertEqual([urls[google]], [entry for entry in urls
+                                 if entry[0].startswith(routing.BASE) and '/Google/' in entry[0]])
                 regional = routing.remote_index(name, '/Custom/hk.')
                 self.assertEqual('Google', urls[google][1])
                 self.assertLess(google, regional)
@@ -1142,7 +1144,7 @@ default_proxy_group: Proxy
             ai=[u for u,p in urls if p=='AI']
             self.assertEqual(len(ai),2)
             self.assertIn('/AI/ai.',ai[0])
-            gemini=next(i for i,(u,p) in enumerate(urls) if '/Google/gemini.' in u and p=='Google')
+            gemini=next(i for i,(u,p) in enumerate(urls) if '/Google/google.' in u and p=='Google')
             owned=next(i for i,(u,p) in enumerate(urls) if '/AI/ai.' in u and p=='AI')
             self.assertLess(gemini,owned)
             for host in ('cursor.com','claudeusercontent.com','chatgpt.livekit.cloud','aicode.googleapis.com'):

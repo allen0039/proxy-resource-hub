@@ -1,3 +1,6 @@
+# Google 通用服务
+ggpht.com
+
 # Gemini 网页与开发入口
 ai.google.dev
 gemini.google

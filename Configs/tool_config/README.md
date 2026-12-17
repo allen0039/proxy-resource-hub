@@ -7,9 +7,9 @@
 
 > 仓库提供由 `Rules/Source/allenrules/` 下六个源文件派生的`Custom` 下的一条直连与五条地区规则订阅。请在自己的私人副本中填写节点订阅和其他私人信息。
 
-> Gemini / Google AI 规则由 `Rules/Source/Google/gemini.txt` 维护，并生成四端 `Google/gemini.list` 远程订阅；六份模板只保留 `gemini.google.com` 本地精确兜底，支持该远程规则的客户端会在通用 AI 规则之前加载。
+> Google 与 Gemini 规则统一由 `Rules/Source/Google/google.txt` 维护，并生成各客户端的一条 `Google/google` 远程订阅；支持该远程规则的客户端会在通用 AI 规则之前加载。
 
-> `ggpht.com` 及其子域名使用 `Google/custom` 远程规则，优先于地区分流。以后要加入其他域名，在 `Rules/Source/Google/custom.txt` 每行写一个即可，不用逐个改配置。
+> 以后要加入其他 Google 域名，在 `Rules/Source/Google/google.txt` 的对应分类下每行写一个即可，不用逐个改配置。
 
 ## 先安装客户端
 

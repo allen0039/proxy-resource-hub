@@ -1,6 +1,7 @@
-# Generated from Rules/Source/Google/gemini.txt by tools/generate_rules.py. Do not edit.
+# Generated from Rules/Source/Google/google.txt by tools/generate_rules.py. Do not edit.
 
 domain_suffix_set:
+  - "ggpht.com"
   - "ai.google.dev"
   - "gemini.google"
   - "gemini.google.com"

@@ -1,4 +1,7 @@
-# Generated from Rules/Source/Google/gemini.txt by tools/generate_rules.py. Do not edit.
+# Generated from Rules/Source/Google/google.txt by tools/generate_rules.py. Do not edit.
+
+# Google 通用服务
+DOMAIN-SUFFIX,ggpht.com
 
 # Gemini 网页与开发入口
 DOMAIN-SUFFIX,ai.google.dev
