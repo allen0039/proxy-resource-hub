@@ -708,6 +708,9 @@ policy_groups:
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Filter.png
     hidden: true
 rules:
+# === 本地直连规则（个人IP示例，仅本地使用） ===
+# 示例地址：192.168.0.1（请替换为自己的地址）
+# === 个人优先规则 ===
 - domain:
     match: dns.alidns.com
     policy: DIRECT
@@ -730,8 +733,17 @@ rules:
     match: https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Egern/Google/google.yaml
     policy: Google
 - domain_suffix:
+    match: ggpht.com
+    policy: YouTube
+- domain_suffix:
     match: ytimg.com
     policy: YouTube
+- domain_suffix:
+    match: steamcontent.com
+    policy: DIRECT
+- domain:
+    match: steampipe.akamaized.net
+    policy: DIRECT
 - domain_suffix:
     match: amdc.m.taobao.com
     policy: DIRECT
