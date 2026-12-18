@@ -9,7 +9,7 @@
 - 修改：
   - `Configs/tool_config/mihomo_allen.yaml`
   - `Configs/tool_config/surge_mac_allen.conf`
-  - `Configs/tool_config/surge_iphone_allen.conf`
+  - `Configs/tool_config/surge_ios_allen.conf`
   - `Configs/tool_config/quantumultx_allen.conf`
   - `Configs/tool_config/loon_allen.lcf`
 - 更新 `tests/test_sanitized_tool_configs.py`，验证五份公开模板均存在活动的家宽策略组，并且 AI 组可选择它。

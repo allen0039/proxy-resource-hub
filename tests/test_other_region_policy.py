@@ -6,7 +6,7 @@ import yaml
 
 
 CONFIGS = Path(__file__).resolve().parents[1] / "Configs/tool_config"
-SURGE = ("surge_mac_allen.conf", "surge_iphone_allen.conf")
+SURGE = ("surge_mac_allen.conf", "surge_ios_allen.conf")
 ACCEPTED_NODES = (
     "United Kingdom 01", "Germany 01", "DE_01", "🇰🇷 Seoul 01", "Canada 01"
 )

@@ -17,7 +17,7 @@
 
 | 客户端 | 官方下载 | 说明 |
 | --- | --- | --- |
-| Surge for iPhone / iPad | [App Store](https://apps.apple.com/us/app/surge-5/id1442620678) | 对应 `surge_iphone_allen.conf` |
+| Surge for iPhone / iPad | [App Store](https://apps.apple.com/us/app/surge-5/id1442620678) | 对应 `surge_ios_allen.conf` |
 | Surge for Mac | [Surge 官方网站](https://nssurge.com/) | 对应 `surge_mac_allen.conf`；Mac 版不通过 Mac App Store 提供 |
 | Quantumult X | [App Store](https://apps.apple.com/us/app/quantumult-x/id1443988620) | 对应 `quantumultx_allen.conf` |
 | Loon | [App Store](https://apps.apple.com/us/app/loon/id1373567447) | 对应 `loon_allen.lcf` |
@@ -66,14 +66,14 @@ App Store 链接指向应用官方商店页面。部分应用可能未在所有�
 | --- | --- | --- |
 | Mihomo、Clash Meta、OpenClash | [mihomo_allen.yaml](mihomo_allen.yaml) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/mihomo_allen.yaml) | YAML |
 | Surge for Mac | [surge_mac_allen.conf](surge_mac_allen.conf) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/surge_mac_allen.conf) | Surge 配置 |
-| Surge for iPhone（Tailscale 默认关闭） | [surge_iphone_allen.conf](surge_iphone_allen.conf) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/surge_iphone_allen.conf) | Surge 配置 |
+| Surge for iPhone（Tailscale 默认关闭） | [surge_ios_allen.conf](surge_ios_allen.conf) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/surge_ios_allen.conf) | Surge 配置 |
 | Quantumult X | [quantumultx_allen.conf](quantumultx_allen.conf) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/quantumultx_allen.conf) | Quantumult X 配置 |
 | Loon | [loon_allen.lcf](loon_allen.lcf) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/loon_allen.lcf) | Loon 配置 |
 | Egern | [egern_byallen.yaml](egern_byallen.yaml) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/egern_byallen.yaml) | Egern YAML 配置 |
 
 ## APNs 默认行为
 
-仅 `surge_mac_allen.conf` 默认启用 Apple Push 代理；`surge_iphone_allen.conf`、Egern、Loon、Quantumult X 和 Mihomo 默认关闭 APNs 专用代理设置，保留直连兜底。需要开启时按各配置内的 APNs 注释设置，并重新加载配置。私人配置中的 `Surge-iPhone-apns.conf` 是单独保留的接管版本。Loon 和 Quantumult X 的 `17.0.0.0/8` 隧道绕过也会影响此网段的其他 Apple 服务。
+仅 `surge_mac_allen.conf` 默认启用 Apple Push 代理；`surge_ios_allen.conf`、Egern、Loon、Quantumult X 和 Mihomo 默认关闭 APNs 专用代理设置，保留直连兜底。需要开启时按各配置内的 APNs 注释设置，并重新加载配置。私人配置中的 `Surge-iPhone-apns.conf` 是单独保留的接管版本。Loon 和 Quantumult X 的 `17.0.0.0/8` 隧道绕过也会影响此网段的其他 Apple 服务。
 
 ## 三分钟完成配置
 
@@ -300,7 +300,7 @@ git diff --check
 git diff --stat
 ```
 
-检查通过后，将公开模板、对应测试和说明一起提交，通过 PR 合并；再在本地 `main` 执行 `git pull --ff-only`。只处理单个客户端时可追加 `--only Surge-iPhone.conf`，该选项可重复使用。
+检查通过后，将公开模板、对应测试和说明一起提交，通过 PR 合并；再在本地 `main` 执行 `git pull --ff-only`。只处理单个客户端时可追加 `--only Surge-IOS.conf`，该选项可重复使用。
 
 替换规则源后运行 `python3 tools/check_remote_rules.py`；可用 `--cache-dir /tmp/rule-http` 保存实取内容。新增自有规则地址时须先发布对应文件。它会向活动规则的真实地址发送 HTTP 请求；全部可下载后再分发配置。该检查不会用本地同名文件替代网络下载，也不会读取节点订阅或证书区块。QX 还需执行 `python3 tools/check_qx_config.py --cache-dir /tmp/qx-http --report /tmp/qx-audit.json`：它会真实运行配置中的解析器，任何跳过通知都会导致检查失败，并检查原生语法和策略引用。
 

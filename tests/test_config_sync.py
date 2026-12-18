@@ -52,15 +52,15 @@ class ConfigSyncTests(unittest.TestCase):
 
     def test_only_accepts_single_source_and_preserves_other_outputs(self):
         for path in self.source.iterdir():
-            if path.name != "Surge-iPhone.conf":
+            if path.name != "Surge-IOS.conf":
                 path.unlink()
         self.output.mkdir()
         untouched = self.output / "egern_byallen.yaml"
         untouched.write_text("unrelated template")
         result = sanitizer.generate(
-            self.source, self.output, only={"Surge-iPhone.conf"}
+        self.source, self.output, only={"Surge-IOS.conf"}
         )
-        self.assertEqual({"surge_iphone_allen.conf"}, set(result))
+        self.assertEqual({"surge_ios_allen.conf"}, set(result))
         self.assertEqual("unrelated template", untouched.read_text())
 
     def test_validation_failure_does_not_partially_update_templates(self):

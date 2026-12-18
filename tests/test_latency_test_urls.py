@@ -30,7 +30,7 @@ class LatencyTestUrlTests(unittest.TestCase):
         files = (
             "mihomo_allen.yaml",
             "surge_mac_allen.conf",
-            "surge_iphone_allen.conf",
+            "surge_ios_allen.conf",
             "quantumultx_allen.conf",
             "egern_byallen.yaml",
             "loon_allen.lcf",
@@ -66,7 +66,7 @@ class LatencyTestUrlTests(unittest.TestCase):
 
     def test_text_client_latency_urls_are_aligned(self):
         surge_mac = (CONFIG_DIR / "surge_mac_allen.conf").read_text()
-        surge_ios = (CONFIG_DIR / "surge_iphone_allen.conf").read_text()
+        surge_ios = (CONFIG_DIR / "surge_ios_allen.conf").read_text()
         qx = (CONFIG_DIR / "quantumultx_allen.conf").read_text()
         loon = (CONFIG_DIR / "loon_allen.lcf").read_text()
 

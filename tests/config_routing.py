@@ -5,7 +5,7 @@ import yaml
 
 HUB = Path(__file__).resolve().parents[1]
 ROOT = HUB / 'Configs/tool_config'
-CLIENTS = ('surge_mac_allen.conf', 'surge_iphone_allen.conf', 'quantumultx_allen.conf',
+CLIENTS = ('surge_mac_allen.conf', 'surge_ios_allen.conf', 'quantumultx_allen.conf',
            'loon_allen.lcf', 'mihomo_allen.yaml', 'egern_byallen.yaml')
 BASE = 'https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/'
 
@@ -84,7 +84,7 @@ def remote_index(name, token):
 
 
 def assert_business_alignment(test, name):
-    source = groups('surge_iphone_allen.conf')
+    source = groups('surge_ios_allen.conf')
     actual = groups(name)
     for group, members in source.items():
         if group not in ('Proxy','Final','Google','AI','Telegram','TikTok','国外社交','YouTube',
@@ -120,7 +120,7 @@ def assert_stage_order(test, name):
 
 
 def assert_canonical_local(test, name):
-    required = set(local('surge_iphone_allen.conf'))
+    required = set(local('surge_ios_allen.conf'))
     actual = local(name)
     # Tailscale is intentionally supported only by the Mihomo and Surge
     # templates; QX, Loon and Egern use their native/system clients instead.

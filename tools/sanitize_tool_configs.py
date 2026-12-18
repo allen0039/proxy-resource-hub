@@ -16,7 +16,7 @@ OUTPUT_NAMES = {
     "mihomo_byallen.yaml": "mihomo_allen.yaml",
     "egern_byallen.yaml": "egern_byallen.yaml",
     "surge-Mac.conf": "surge_mac_allen.conf",
-    "Surge-iPhone.conf": "surge_iphone_allen.conf",
+    "Surge-IOS.conf": "surge_ios_allen.conf",
     "quantumult_byallen.conf": "quantumultx_allen.conf",
     "allenloon.lcf": "loon_allen.lcf",
 }
@@ -272,7 +272,7 @@ def sanitize_surge(text: str, slug: str) -> str:
                 "# Tailscale 第 2 步：删掉下面三行的「# 」，包括方括号那一行。",
                 "# [Tailscale home-tailnet]",
                 "# interactive-login = true",
-                "# hostname = surge-iphone",
+                "# hostname = surge_ios",
             }:
                 output.append(line)
             continue
@@ -1242,7 +1242,7 @@ def generate(
         raise SanitizationError("unknown or empty source selection")
     sanitizers = {
         "surge-Mac.conf": lambda text: sanitize_surge(text, "surge-mac"),
-        "Surge-iPhone.conf": lambda text: sanitize_surge(text, "surge-iphone"),
+        "Surge-IOS.conf": lambda text: sanitize_surge(text, "surge-iphone"),
         "quantumult_byallen.conf": sanitize_quantumultx,
         "allenloon.lcf": sanitize_loon,
         "mihomo_byallen.yaml": sanitize_mihomo,

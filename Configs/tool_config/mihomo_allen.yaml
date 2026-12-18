@@ -610,7 +610,7 @@ rules:
   # - DOMAIN-SUFFIX,ts.net,Tailscale
   # 家庭子网直连示例（默认关闭）：仅在需要时替换成自己的实际网段，再取消下一行注释。
   # - IP-CIDR,192.168.0.0/24,DIRECT,no-resolve
-  - DOMAIN-SUFFIX,tailscale.com,DIRECT
+  - DOMAIN-SUFFIX,tailscale.com,Proxy
   # === 本地直连规则（个人IP示例，仅本地使用） ===
   # 示例地址：192.168.0.1（请替换为自己的地址）
   # === 个人优先规则 ===

@@ -17,7 +17,7 @@ CONFIG_NAMES = {
     "egern_byallen.yaml",
     "mihomo_allen.yaml",
     "surge_mac_allen.conf",
-    "surge_iphone_allen.conf",
+    "surge_ios_allen.conf",
     "quantumultx_allen.conf",
     "loon_allen.lcf",
 }
@@ -160,7 +160,7 @@ class SanitizedToolConfigTests(unittest.TestCase):
             for name in CONFIG_NAMES
         }
 
-        for name in ("surge_mac_allen.conf", "surge_iphone_allen.conf"):
+        for name in ("surge_mac_allen.conf", "surge_ios_allen.conf"):
             with self.subTest(name=name):
                 text = configs[name]
                 self.assertRegex(
@@ -606,7 +606,7 @@ default_proxy_group: Proxy
         }
         self.assertEqual(load_sanitizer().CONFIG_NAMES, actual)
         self.assertFalse(
-            {"surge-Mac.conf", "Surge-iPhone.conf", "mihomo_byallen-nokey.yaml"}
+            {"surge-Mac.conf", "Surge-IOS.conf", "mihomo_byallen-nokey.yaml"}
             & actual
         )
 
@@ -624,7 +624,7 @@ default_proxy_group: Proxy
         self.assertNotIn("BEGIN PRIVATE KEY", combined)
         self.assertNotIn("BEGIN CERTIFICATE", combined)
 
-        for name in ("surge_mac_allen.conf", "surge_iphone_allen.conf"):
+        for name in ("surge_mac_allen.conf", "surge_ios_allen.conf"):
             self.assertRegex(outputs[name], r"direct-ai\.list,DIRECT(?:,|\n)")
             self.assertEqual(1, outputs[name].count(SURGE_PT_URL))
             self.assertIn(f"RULE-SET,{SURGE_PT_URL},日本节点", outputs[name])
@@ -676,7 +676,7 @@ default_proxy_group: Proxy
             for name in CONFIG_NAMES
         }
 
-        for name in ("surge_mac_allen.conf", "surge_iphone_allen.conf"):
+        for name in ("surge_mac_allen.conf", "surge_ios_allen.conf"):
             with self.subTest(name=name):
                 self.assertEqual(
                     1, len(re.findall(r"(?m)^AI = select,", configs[name]))
@@ -804,7 +804,7 @@ default_proxy_group: Proxy
             for name in CONFIG_NAMES
         }
 
-        for name in ("surge_mac_allen.conf", "surge_iphone_allen.conf"):
+        for name in ("surge_mac_allen.conf", "surge_ios_allen.conf"):
             with self.subTest(name=name):
                 text = configs[name]
                 self.assertLess(
@@ -861,7 +861,7 @@ default_proxy_group: Proxy
         }
         titles = {
             "egern_byallen.yaml": "# Allen 维护 - Egern 配置",
-            "surge_iphone_allen.conf": "# Allen 维护 - Surge iPhone 配置",
+            "surge_ios_allen.conf": "# Allen 维护 - Surge iPhone 配置",
             "surge_mac_allen.conf": "# Allen 维护 - Surge Mac 配置",
             "loon_allen.lcf": "# Allen 维护 - Loon 配置",
             "quantumultx_allen.conf": "# Allen 维护 - Quantumult X 配置",
@@ -879,7 +879,7 @@ default_proxy_group: Proxy
 
         self.assertNotIn(
             "将 policy-path 替换为自己的订阅地址",
-            outputs["surge_iphone_allen.conf"],
+            outputs["surge_ios_allen.conf"],
         )
         self.assertNotIn(
             "将 policy-path 替换为自己的订阅地址",
@@ -905,7 +905,7 @@ default_proxy_group: Proxy
             for name in CONFIG_NAMES
         }
 
-        for name in ("surge_mac_allen.conf", "surge_iphone_allen.conf"):
+        for name in ("surge_mac_allen.conf", "surge_ios_allen.conf"):
             subscriptions = [
                 line
                 for line in outputs[name].splitlines()
@@ -993,7 +993,7 @@ default_proxy_group: Proxy
             "surge_mac_allen.conf": [
                 f"DOMAIN-SUFFIX,{domain},{{policy}}" for domain in domains
             ],
-            "surge_iphone_allen.conf": [
+            "surge_ios_allen.conf": [
                 f"DOMAIN-SUFFIX,{domain},{{policy}}" for domain in domains
             ],
             "quantumultx_allen.conf": [
@@ -1035,7 +1035,7 @@ default_proxy_group: Proxy
         self.assertIn("Apple Push = select,", mac)
         self.assertIn("DOMAIN-SUFFIX,push.apple.com,Apple Push", mac)
         self.assertNotIn("include-apns", mac)
-        iphone_text = (OUTPUT_DIR / "surge_iphone_allen.conf").read_text(encoding="utf-8")
+        iphone_text = (OUTPUT_DIR / "surge_ios_allen.conf").read_text(encoding="utf-8")
         iphone = active(iphone_text)
         self.assertIn("include-all-networks = false", iphone)
         self.assertIn("include-apns = false", iphone)
@@ -1254,7 +1254,7 @@ default_proxy_group: Proxy
 
     def test_committed_non_gateway_configs_exclude_active_source_ip_rules(self):
         configs = {
-            "surge_iphone_allen.conf": r"(?im)^\s*#?\s*src-ip,",
+            "surge_ios_allen.conf": r"(?im)^\s*#?\s*src-ip,",
             "quantumultx_allen.conf": r"(?im)^\s*#?\s*src-ip-cidr,",
             "loon_allen.lcf": r"(?im)^\s*#?\s*src-ip-cidr,",
         }
@@ -1277,7 +1277,7 @@ default_proxy_group: Proxy
         self.assertEqual(referenced,set(providers))
 
     def test_surge_custom_routing_urls_and_policies_precede_skk_rules(self):
-        for name in ('surge_iphone_allen.conf','surge_mac_allen.conf'):
+        for name in ('surge_ios_allen.conf','surge_mac_allen.conf'):
             entries=routing.remote(name)
             reject=next(i for i,(u,p) in enumerate(entries) if '/domainset/reject' in u)
             for token in ('/Custom/hk.list','/Custom/direct.list','/AI/direct-ai.list','/PT/Domain.list'):
@@ -1342,8 +1342,8 @@ default_proxy_group: Proxy
             "surge_mac_allen.conf": active_section(
                 outputs["surge_mac_allen.conf"], "[Rule]", "[Host]"
             ),
-            "surge_iphone_allen.conf": active_section(
-                outputs["surge_iphone_allen.conf"], "[Rule]", "[Host]"
+            "surge_ios_allen.conf": active_section(
+                outputs["surge_ios_allen.conf"], "[Rule]", "[Host]"
             ),
             "quantumultx_allen.conf": active_section(
                 outputs["quantumultx_allen.conf"], "[filter_local]", "[rewrite_local]"

@@ -131,7 +131,7 @@ rule-providers: {{}}
         self.assertNotIn(example, yaml.safe_load(output)["rules"])
 
     def test_surge_iphone_preserves_only_safe_tailscale_examples(self):
-        template = (ROOT / "Configs/tool_config/surge_iphone_allen.conf").read_text()
+        template = (ROOT / "Configs/tool_config/surge_ios_allen.conf").read_text()
         source = template.replace("\n[Proxy]\n", "\n[Proxy]\n# hostname = private-host\n")
         source = source.replace("\n[Rule]\n", "\n[Rule]\n# IP-CIDR,192.168.50.0/24,Tailscale策略,no-resolve\n")
         output = sanitizer.sanitize_surge(source, "surge-iphone")
@@ -142,7 +142,7 @@ rule-providers: {{}}
             "# Tailscale 第 4 步：",
             "# Tailnet = tailscale, section-name=home-tailnet",
             "# [Tailscale home-tailnet]",
-            "# hostname = surge-iphone",
+            "# hostname = surge_ios",
             "# Tailscale策略 = select, Tailnet",
             "# DOMAIN-SUFFIX,ts.net,Tailscale策略",
         ):
@@ -155,14 +155,14 @@ rule-providers: {{}}
         with tempfile.TemporaryDirectory() as temporary:
             source = Path(temporary) / "private"
             source.mkdir()
-            template = (ROOT / "Configs/tool_config/surge_iphone_allen.conf").read_text()
+            template = (ROOT / "Configs/tool_config/surge_ios_allen.conf").read_text()
             template = template.replace("[Rule]", "[Rule]\nDOMAIN-SUFFIX,private-service.invalid,DIRECT")
-            path = source / "Surge-iPhone.conf"
+            path = source / "Surge-IOS.conf"
             path.write_text(template)
             policy = source / ".private/publish-privacy.json"
             policy.parent.mkdir()
             policy.write_text(json.dumps({"private_domains": ["private-service.invalid"]}))
-            outputs = sanitizer.generate(source, Path(temporary) / "public", only={"Surge-iPhone.conf"})
+            outputs = sanitizer.generate(source, Path(temporary) / "public", only={"Surge-IOS.conf"})
             self.assertNotIn("private-service.invalid", next(iter(outputs.values())))
             self.assertEqual(template, path.read_text())
 

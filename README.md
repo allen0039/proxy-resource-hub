@@ -12,7 +12,7 @@
 | 客户端 | 配置文件 | 说明 |
 | --- | --- | --- |
 | Mihomo / Clash Meta / OpenClash | [mihomo_allen.yaml](Configs/tool_config/mihomo_allen.yaml) | 默认关闭 Tailscale，按注释开启 |
-| Surge for iPhone / iPad | [surge_iphone_allen.conf](Configs/tool_config/surge_iphone_allen.conf) | 默认关闭 Tailscale，按注释开启 |
+| Surge for iPhone / iPad | [surge_ios_allen.conf](Configs/tool_config/surge_ios_allen.conf) | 默认关闭 Tailscale，按注释开启 |
 | Surge for Mac | [surge_mac_allen.conf](Configs/tool_config/surge_mac_allen.conf) | 使用 Surge 原生 `Tailnet` |
 | Quantumult X | [quantumultx_allen.conf](Configs/tool_config/quantumultx_allen.conf) | 不包含内置 Tailscale 配置 |
 | Loon | [loon_allen.lcf](Configs/tool_config/loon_allen.lcf) | 使用系统 Tailscale 或其他兼容方案 |
@@ -40,7 +40,7 @@ Mihomo 安卓端对内置 Tailscale 出口的延迟测速支持取决于内核�
 
 ### Surge iPhone Tailscale
 
-`surge_iphone_allen.conf` 默认关闭 Tailscale。需要使用时，按文件头的说明取消 `Tailnet` 出口、`[Tailscale home-tailnet]` 段、策略组及相关规则的注释，再在 Surge 的 Tailscale 策略编辑器中完成交互登录。
+`surge_ios_allen.conf` 默认关闭 Tailscale。需要使用时，按文件头的说明取消 `Tailnet` 出口、`[Tailscale home-tailnet]` 段、策略组及相关规则的注释，再在 Surge 的 Tailscale 策略编辑器中完成交互登录。
 
 Surge Mac 使用原生 `Tailnet` 配置；Quantumult X、Loon 和 Egern 模板不添加非原生 Tailscale 字段，避免导入后出现兼容性问题。
 
