@@ -26,7 +26,7 @@ DOMAIN-SUFFIX,amemv.com
 
 # 媒体服务
 DOMAIN-SUFFIX,v4.plex.tv
-
+DOMAIN-SUFFIX,videohack.shop
 # Steam 游戏下载
 # Surge 需要 extended-matching 保持与原先本地规则相同的行为；其他客户端忽略该参数。
 DOMAIN-SUFFIX,steamcontent.com,extended-matching
