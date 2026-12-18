@@ -209,6 +209,14 @@ class SanitizedToolConfigTests(unittest.TestCase):
             with self.subTest(group=name):
                 self.assertEqual("DIRECT", standard_groups[name].get("empty-fallback"))
 
+    def test_mihomo_select_group_proxies_use_inline_yaml(self):
+        text = (OUTPUT_DIR / "mihomo_allen.yaml").read_text(encoding="utf-8")
+
+        self.assertRegex(
+            text,
+            r"(?m)^  - name: CDN\n    type: select\n    proxies: \[香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT\]$",
+        )
+
     def test_normalize_text_removes_trailing_whitespace(self):
         sanitizer = load_sanitizer()
 

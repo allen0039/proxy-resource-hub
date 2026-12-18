@@ -608,6 +608,47 @@ def _sanitize_mihomo_proxy_scalars(text: str) -> str:
     return text
 
 
+def _compact_mihomo_proxy_group_lists(text: str) -> str:
+    lines = text.splitlines()
+    output: list[str] = []
+    in_proxy_groups = False
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        if line == "proxy-groups:":
+            in_proxy_groups = True
+        elif in_proxy_groups and line and not line.startswith((" ", "\t", "#")):
+            in_proxy_groups = False
+
+        if in_proxy_groups and line == "    proxies:":
+            members: list[str] = []
+            next_index = index + 1
+            while next_index < len(lines):
+                member_line = lines[next_index]
+                if not member_line.startswith("      - "):
+                    break
+                member = yaml.safe_load(member_line[8:])
+                if not isinstance(member, str):
+                    break
+                members.append(member)
+                next_index += 1
+            if members:
+                rendered = yaml.safe_dump(
+                    members,
+                    allow_unicode=True,
+                    default_flow_style=True,
+                    width=1000,
+                    sort_keys=False,
+                ).strip()
+                output.append(f"    proxies: {rendered}")
+                index = next_index
+                continue
+
+        output.append(line)
+        index += 1
+    return "\n".join(output) + ("\n" if text.endswith("\n") else "")
+
+
 def sanitize_mihomo(text: str) -> str:
     normalized = normalize_text(_sanitize_commented_credentials(text))
     for field, placeholder in (("hostname", "mihomo-device"), ("state-dir", "./tailscale-state")):
@@ -624,7 +665,8 @@ def sanitize_mihomo(text: str) -> str:
     sanitized = _disable_mihomo_secondary_providers(sanitized)
     # Hostnames can identify a private device; keep the public template generic.
     sanitized = re.sub(r"(?m)^(\s*hostname:\s*).*$", r"\1mihomo-device", sanitized)
-    return _drop_nonpublic_ip_routing_rules(sanitized)
+    sanitized = _drop_nonpublic_ip_routing_rules(sanitized)
+    return _compact_mihomo_proxy_group_lists(sanitized)
 
 
 def _replace_egern_subscription_urls(text: str) -> str:

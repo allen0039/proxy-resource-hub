@@ -491,18 +491,7 @@ proxy-groups:
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Game.png
   - name: CDN
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cloudflare.png
   - name: 测速
     type: select
