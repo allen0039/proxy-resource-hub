@@ -1,6 +1,6 @@
 # 新手配置使用指南
 
-这里提供 Mihomo、Surge、Quantumult X、Loon 和 Egern 的六份完整配置模板。Mihomo 和 Surge iPhone 均默认关闭 Tailscale，可按各自配置的注释开启。
+这里提供 Mihomo、Surge、Shadowrocket、Quantumult X、Loon 和 Egern 的七份完整配置模板。Mihomo 和 Surge iPhone 均默认关闭 Tailscale，可按各自配置的注释开启。
 
 > [!IMPORTANT]
 > 这些是公开脱敏模板，里面没有真实节点。必须先下载到本地，把 `获取到的订阅链接` 替换成自己的机场订阅，才能正常使用。
@@ -19,6 +19,7 @@
 | --- | --- | --- |
 | Surge for iPhone / iPad | [App Store](https://apps.apple.com/us/app/surge-5/id1442620678) | 对应 `surge_ios_allen.conf` |
 | Surge for Mac | [Surge 官方网站](https://nssurge.com/) | 对应 `surge_mac_allen.conf`；Mac 版不通过 Mac App Store 提供 |
+| Shadowrocket | [App Store](https://apps.apple.com/app/shadowrocket/id932747118) | 对应 `shadowrocket_allen.conf`；订阅在首页添加 |
 | Quantumult X | [App Store](https://apps.apple.com/us/app/quantumult-x/id1443988620) | 对应 `quantumultx_allen.conf` |
 | Loon | [App Store](https://apps.apple.com/us/app/loon/id1373567447) | 对应 `loon_allen.lcf` |
 | Egern | [App Store](https://apps.apple.com/app/egern/id1616105820) | 对应 `egern_byallen.yaml` |
@@ -46,12 +47,13 @@ App Store 链接指向应用官方商店页面。部分应用可能未在所有�
 
 不要直接把本页或 Raw 地址当成远程配置订阅。公开模板需要填写私人信息，应该作为本地配置使用。
 
-六份公开模板默认启用由六个源文件派生的五条远程规则订阅。欧洲节点策略组仍保留，未来在 `eu.list` 添加规则后再发布对应远程规则。
+七份公开模板默认启用由六个源文件派生的五条远程规则订阅。欧洲节点策略组仍保留，未来在 `eu.list` 添加规则后再发布对应远程规则。
 
 | 客户端 | 自定义远程规则已接入 |
 | --- | --- |
 | Mihomo | 启用 `Custom/{direct,hk,us,jp,sg}` |
 | Surge Mac / iPhone | 同上，对应 `Rules/Surge/` |
+| Shadowrocket | 同上，对应 `Rules/Shadowrocket/` |
 | Quantumult X | 同上，对应 `Rules/QuantumultX/` |
 | Loon | 同上，对应 `Rules/Loon/` |
 | Egern | 同上，对应 `Rules/Egern/`，使用原生 YAML 规则 |
@@ -67,13 +69,14 @@ App Store 链接指向应用官方商店页面。部分应用可能未在所有�
 | Mihomo、Clash Meta、OpenClash | [mihomo_allen.yaml](mihomo_allen.yaml) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/mihomo_allen.yaml) | YAML |
 | Surge for Mac | [surge_mac_allen.conf](surge_mac_allen.conf) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/surge_mac_allen.conf) | Surge 配置 |
 | Surge for iPhone（Tailscale 默认关闭） | [surge_ios_allen.conf](surge_ios_allen.conf) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/surge_ios_allen.conf) | Surge 配置 |
+| Shadowrocket | [shadowrocket_allen.conf](shadowrocket_allen.conf) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/shadowrocket_allen.conf) | Shadowrocket 配置 |
 | Quantumult X | [quantumultx_allen.conf](quantumultx_allen.conf) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/quantumultx_allen.conf) | Quantumult X 配置 |
 | Loon | [loon_allen.lcf](loon_allen.lcf) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/loon_allen.lcf) | Loon 配置 |
 | Egern | [egern_byallen.yaml](egern_byallen.yaml) · [Raw 下载](https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Configs/tool_config/egern_byallen.yaml) | Egern YAML 配置 |
 
 ## APNs 默认行为
 
-仅 `surge_mac_allen.conf` 默认启用 Apple Push 代理；`surge_ios_allen.conf`、Egern、Loon、Quantumult X 和 Mihomo 默认关闭 APNs 专用代理设置，保留直连兜底。需要开启时按各配置内的 APNs 注释设置，并重新加载配置。私人配置中的 `Surge-iPhone-apns.conf` 是单独保留的接管版本。Loon 和 Quantumult X 的 `17.0.0.0/8` 隧道绕过也会影响此网段的其他 Apple 服务。
+仅 `surge_mac_allen.conf` 默认启用 Apple Push 代理；`surge_ios_allen.conf`、Shadowrocket、Egern、Loon、Quantumult X 和 Mihomo 默认关闭 APNs 专用代理设置，保留直连兜底。需要开启时按各配置内的 APNs 注释设置，并重新加载配置。私人配置中的 `Surge-iPhone-apns.conf` 是单独保留的接管版本。Loon 和 Quantumult X 的 `17.0.0.0/8` 隧道绕过也会影响此网段的其他 Apple 服务。
 
 ## 三分钟完成配置
 
@@ -85,12 +88,13 @@ App Store 链接指向应用官方商店页面。部分应用可能未在所有�
 
 ### 第二步：填写机场订阅
 
-六份模板默认只启用 `订阅一`；`订阅二`、`订阅三` 和 `订阅四` 作为停用的预留项。首次使用只需填写 `订阅一`。
+七份模板默认只启用 `订阅一`；`订阅二`、`订阅三` 和 `订阅四` 作为停用的预留项。Shadowrocket 的订阅不在配置文件中，首次使用只需在首页添加名为 `订阅一` 的订阅。
 
 | 客户端 | 搜索位置 | 需要修改的内容 |
 | --- | --- | --- |
 | Mihomo | `proxy-providers` | 替换 `订阅一` 下的 `url` |
 | Surge | `[Proxy Group]` | 替换 `订阅一` 行中的 `policy-path` |
+| Shadowrocket | Shadowrocket 首页订阅 | 添加名称为 `订阅一` 的订阅；可选再添加 `订阅二` |
 | Quantumult X | `[server_remote]` | 替换 `tag=订阅一` 这一行的 URL |
 | Loon | `[Remote Proxy]` | 替换 `订阅一 =` 后面的 URL |
 | Egern | `policy_groups` | 替换 `name: 订阅一` 下 `urls` 中的地址 |
@@ -192,6 +196,16 @@ Mac 和 iPhone 必须选择对应文件。公开模板不包含特定设备的�
 4. 如果地区组没有节点，检查订阅节点名称能否匹配 `[Remote Filter]`。
 5. MITM 类插件需要先安装并信任本地证书。
 
+### Shadowrocket
+
+操作要点：
+
+1. 在 Shadowrocket 首页添加名称为 `订阅一` 的订阅；如需同时扫描第二个机场，再添加 `订阅二`。
+2. 订阅 URL 只保存在 App 本地，不写入配置文件；不要把真实 URL 提交到公开仓库。
+3. 导入 `shadowrocket_allen.conf` 后启用配置，在「代理分组」中选择 AI、媒体或社交出口。
+4. 模板不包含 MITM、脚本、重写、证书和本地节点；如地区组为空，先确认首页订阅名称与模板一致。
+5. Tailscale 默认关闭，需要时按配置内的注释在首页添加兼容节点或订阅后启用对应规则。
+
 ### Egern
 
 需要修改：
@@ -214,7 +228,7 @@ policy_groups:
 
 ## 这套配置包含什么
 
-- 通用入口：Surge、Loon 和 Mihomo 使用 `Proxy`；Quantumult X 使用内置小写 `proxy`；各客户端同时保留 `Final` 和直连策略。
+- 通用入口：Surge、Loon 和 Mihomo 使用 `Proxy`；Shadowrocket 使用 `默认代理`；Quantumult X 使用内置小写 `proxy`；各客户端同时保留 `Final` 和直连策略。
 - 地区优选：香港、日本、新加坡、美国自动测速。
 - 地区节点：香港、日本、新加坡、美国、台湾、德国；英国、韩国普通节点并入 `其他地区`。
 - 业务分流：Google、AI、YouTube、Telegram、Netflix、Emby、GitHub、Microsoft、Apple、TikTok、测速、CDN 等。
@@ -230,7 +244,7 @@ Loon 业务规则使用完整的原生经典列表，SKK 经典规则使用官�
 
 Egern 使用已发布的原生 YAML：SKK 基础广告采用 Repcz 的 `Ads_SukkaW.yaml`（未混入高级 reject-drop 和独立广告 IP 总集），局域网、Apple 国内、微软 CDN 和 AI 继续使用已发布的仓库资源，国内域名、测速、Apple、Microsoft、Google 和中国 IP 使用 QuixoticHeart。国内媒体及小型兼容差异内置在配置中，避免依赖带有非官方进程字段的旧输出。Telegram ASN/IP 位于具体业务和 CDN 之后、含 IP 的通用代理总集之前。
 
-`Download` 规则仍在仓库中自动维护，但这六份模板没有启用 Download 策略组，避免国外下载域名被过度分流。
+`Download` 规则仍在仓库中自动维护，但这些模板没有启用 Download 策略组，避免国外下载域名被过度分流。
 
 ## 新手不要随便改这些内容
 
@@ -273,7 +287,7 @@ Egern 使用已发布的原生 YAML：SKK 基础广告采用 Repcz 的 `Ads_Sukk
 
 ## 2026-09-10 配置更新
 
-六份模板已同步当前个人配置并脱敏。Loon、Quantumult X 和 Mihomo 已启用 anti-AD 官方远程规则，无需 MITM；QX 与 Mihomo 设置每天更新，Loon 按客户端规则资源更新设置刷新。规则从官方地址下载，本仓库未保存 anti-AD 规则副本。已有其他广告规则仍保留，测试时可按需暂停重叠规则。
+七份模板已同步当前个人配置并脱敏。Loon、Quantumult X 和 Mihomo 已启用 anti-AD 官方远程规则，无需 MITM；QX 与 Mihomo 设置每天更新，Loon 按客户端规则资源更新设置刷新。规则从官方地址下载，本仓库未保存 anti-AD 规则副本。已有其他广告规则仍保留，测试时可按需暂停重叠规则。
 
 真实订阅、节点认证、控制器密钥和 MITM 材料已移除或替换；特定内网设备的来源 IP 分流规则未包含在公开模板中。个人公开规则订阅与策略名称保留。下载后请填写自己的节点订阅；需要 HTTPS 重写的模块还需在设备上生成、安装并信任证书。
 
@@ -281,7 +295,7 @@ Egern 使用已发布的原生 YAML：SKK 基础广告采用 Repcz 的 `Ads_Sukk
 
 仓库以 GitHub 的最新 `main` 为基准；个人配置保存在仓库外。不要把旧分支的模板、测试或生成规则整体覆盖到主分支。第三方 Egern 规则由 `tools/update_egern_rules.py` 更新，自有规则由 `tools/generate_rules.py` 生成。
 
-在仓库根目录执行（以下假设六份个人配置放在上一级目录）：
+在仓库根目录执行（以下假设七份个人配置放在上一级目录）：
 
 ```sh
 git pull --ff-only

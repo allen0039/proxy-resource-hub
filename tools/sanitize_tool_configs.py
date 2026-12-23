@@ -19,6 +19,7 @@ OUTPUT_NAMES = {
     "Surge-IOS.conf": "surge_ios_allen.conf",
     "quantumult_byallen.conf": "quantumultx_allen.conf",
     "allenloon.lcf": "loon_allen.lcf",
+    "shadowrocket_byallen.conf": "shadowrocket_allen.conf",
 }
 CONFIG_NAMES = set(OUTPUT_NAMES.values())
 SUBSCRIPTION_URL_PLACEHOLDER = "获取到的订阅链接"
@@ -447,6 +448,124 @@ def sanitize_loon(text: str) -> str:
     for index in policy_groups:
         output[index] = _replace_ini_policy_members(output[index], public_groups)
     return _drop_nonpublic_ip_routing_rules("\n".join(output))
+
+
+SHADOWROCKET_PROXY_BLOCK = (
+    "[Proxy]",
+    "# 在 Shadowrocket 首页添加订阅，名称与配置保持一致：",
+    "# 订阅一 = 获取到的订阅链接",
+    "# 订阅二 = 获取到的订阅链接（可选；不添加时只使用订阅一）",
+    "# 本配置不写入真实订阅地址或节点。",
+    "",
+)
+
+
+def _shadowrocket_group_fields(line: str) -> tuple[str, list[str]]:
+    name, body = (part.strip() for part in line.split("=", 1))
+    return name, [field.strip() for field in body.split(",")]
+
+
+def sanitize_shadowrocket(text: str) -> str:
+    lines = normalize_text(_sanitize_commented_credentials(text)).splitlines()
+    current = ""
+    group_names: set[str] = set()
+    use_policy_lists: list[list[str]] = []
+
+    for line in lines:
+        if (name := section_name(line)) is not None:
+            current = name
+            continue
+        if current != "proxy group" or not _active_content(line):
+            continue
+        if "=" not in line:
+            raise SanitizationError("shadowrocket: malformed proxy group")
+        name, fields = _shadowrocket_group_fields(line)
+        group_names.add(name)
+        settings = {
+            field.split("=", 1)[0]: field.split("=", 1)[1]
+            for field in fields[1:]
+            if "=" in field
+        }
+        if settings.get("use") == "true":
+            use_policy_lists.append(
+                [field for field in fields[1:] if "=" not in field]
+            )
+
+    subscriptions: list[str] = []
+    for policies in use_policy_lists:
+        for policy in policies:
+            if policy not in group_names and policy not in subscriptions:
+                subscriptions.append(policy)
+    if not subscriptions:
+        raise SanitizationError(
+            "shadowrocket: no subscription-backed groups found"
+        )
+
+    renamed_subscriptions = {
+        name: subscription_name(index)
+        for index, name in enumerate(subscriptions, 1)
+    }
+    replacements: dict[str, str] = {}
+    for group in group_names:
+        for old_name, public_name in renamed_subscriptions.items():
+            suffix = group[len(old_name):] if group.startswith(old_name) else ""
+            if suffix in {"订阅", "节点"}:
+                replacements[group] = public_name + "节点"
+                break
+    for old_name, public_name in renamed_subscriptions.items():
+        replacements.setdefault(old_name, public_name)
+    replacement_pattern = re.compile(
+        "|".join(
+            re.escape(value)
+            for value in sorted(replacements, key=len, reverse=True)
+        )
+    )
+    lines = [
+        replacement_pattern.sub(lambda match: replacements[match.group(0)], line)
+        for line in lines
+    ]
+
+    output: list[str] = []
+    current = ""
+    dropped_section = ""
+    secret_keys = {
+        "http-api",
+        "http-api-tls",
+        "external-controller-access",
+        "secret",
+        "password",
+        "private-key",
+        "certificate",
+    }
+    for line in lines:
+        if (name := section_name(line)) is not None:
+            current = name
+            dropped_section = ""
+            if name == "proxy":
+                output.extend(SHADOWROCKET_PROXY_BLOCK)
+                dropped_section = name
+                continue
+            if name in {"mitm", "script", "url rewrite"}:
+                dropped_section = name
+                continue
+            output.append(line)
+            continue
+        if dropped_section:
+            continue
+        if current == "rule" and _is_nonpublic_ip_routing_rule(line):
+            continue
+        if _key(line) in secret_keys:
+            output.append(line.split("=", 1)[0].rstrip() + " = CHANGE_ME")
+            continue
+        output.append(line)
+
+    result = _drop_nonpublic_ip_routing_rules("\n".join(output))
+    for old_name, public_name in renamed_subscriptions.items():
+        if old_name != public_name and old_name in result:
+            raise SanitizationError(
+                "shadowrocket: private subscription name remains after sanitization"
+            )
+    return result
 
 
 def _disable_mihomo_secondary_providers(text: str) -> str:
@@ -911,6 +1030,128 @@ def _validate_ini_client(filename: str, text: str) -> None:
             )
 
 
+def _validate_shadowrocket(filename: str, text: str) -> None:
+    sections = _sections(text)
+    _require_sections(filename, text, {"general", "proxy", "proxy group", "rule"})
+    forbidden_sections = {"mitm", "script", "url rewrite"} & set(sections)
+    if forbidden_sections:
+        raise SanitizationError(
+            f"{filename}: forbidden Shadowrocket section remains"
+        )
+    if any(_active_content(line) for _, line in sections["proxy"]):
+        raise SanitizationError(
+            f"{filename}: active local proxy definition remains"
+        )
+    for forbidden in (
+        "policy-path=",
+        "include-all-proxies",
+        "extended-matching",
+        "dns-failed",
+        "PROCESS-NAME,",
+    ):
+        if forbidden.casefold() in text.casefold():
+            raise SanitizationError(
+                f"{filename}: unsupported or source-only Shadowrocket syntax remains"
+            )
+
+    builtins = {
+        "DIRECT",
+        "REJECT",
+        "REJECT-TINYGIF",
+        "REJECT-NO-DROP",
+        "REJECT-IMG",
+        "REJECT-DROP",
+    }
+    subscription_pattern = re.compile(r"订阅[一二三四五六七八九十0-9]+")
+    group_names: list[str] = []
+    group_policies: list[tuple[str, list[str], dict[str, str]]] = []
+    for number, line in sections["proxy group"]:
+        if not _active_content(line):
+            continue
+        if "=" not in line:
+            raise SanitizationError(
+                f"{filename}:{number}: malformed proxy group"
+            )
+        name, fields = _shadowrocket_group_fields(line)
+        if not name or name in group_names:
+            raise SanitizationError(
+                f"{filename}:{number}: invalid or duplicate group"
+            )
+        if fields[0] not in {
+            "select",
+            "fallback",
+            "url-test",
+            "load-balance",
+            "random",
+        }:
+            raise SanitizationError(
+                f"{filename}:{number}: unknown group type"
+            )
+        settings = {
+            field.split("=", 1)[0]: field.split("=", 1)[1]
+            for field in fields[1:]
+            if "=" in field
+        }
+        policies = [field for field in fields[1:] if "=" not in field]
+        group_names.append(name)
+        group_policies.append((name, policies, settings))
+
+    if not group_names:
+        raise SanitizationError(f"{filename}: proxy groups are missing")
+    subscriptions: set[str] = set()
+    for name, policies, settings in group_policies:
+        if settings.get("use") == "true":
+            if not policies:
+                raise SanitizationError(
+                    f"{filename}: {name} has no subscription-backed policies"
+                )
+            for policy in policies:
+                if not subscription_pattern.fullmatch(policy):
+                    raise SanitizationError(
+                        f"{filename}: non-placeholder subscription name remains"
+                    )
+                subscriptions.add(policy)
+
+    allowed = set(group_names) | builtins | subscriptions
+    for name, policies, _ in group_policies:
+        missing = [policy for policy in policies if policy not in allowed]
+        if missing:
+            raise SanitizationError(
+                f"{filename}: {name} references missing policy"
+            )
+
+    active_rules = [
+        (number, line)
+        for number, line in sections["rule"]
+        if _active_content(line)
+    ]
+    if not active_rules:
+        raise SanitizationError(f"{filename}: rules are missing")
+    for number, line in active_rules:
+        fields = [field.strip() for field in line.split(",")]
+        rule_type = fields[0].upper()
+        if rule_type == "PROCESS-NAME":
+            raise SanitizationError(
+                f"{filename}:{number}: unsupported rule type"
+            )
+        if rule_type == "FINAL":
+            if len(fields) < 2 or fields[1] not in allowed:
+                raise SanitizationError(
+                    f"{filename}:{number}: invalid FINAL policy"
+                )
+        elif rule_type == "GEOIP":
+            if len(fields) < 3 or fields[2] not in allowed:
+                raise SanitizationError(
+                    f"{filename}:{number}: invalid GEOIP policy"
+                )
+        elif len(fields) < 3 or fields[2] not in allowed:
+            raise SanitizationError(
+                f"{filename}:{number}: invalid rule policy"
+            )
+    if active_rules[-1][1].split(",", 1)[0].strip().upper() != "FINAL":
+        raise SanitizationError(f"{filename}: FINAL is not the last rule")
+
+
 def _validate_mihomo(filename: str, text: str) -> None:
     if "<<:" in text:
         raise SanitizationError(
@@ -1150,6 +1391,8 @@ def validate_client_structure(filename: str, text: str) -> None:
         _validate_mihomo(filename, text)
     elif filename == "egern_byallen.yaml":
         _validate_egern(filename, text)
+    elif filename == "shadowrocket_allen.conf":
+        _validate_shadowrocket(filename, text)
     else:
         _validate_ini_client(filename, text)
 
@@ -1215,6 +1458,12 @@ def public_template_notes(filename: str, text: str) -> str:
     ]
     if filename == "mihomo_allen.yaml":
         notes = ["# 导入前：在本地副本填写 `订阅一` 的 `url`。不要分享填写后的文件。"]
+    if filename == "shadowrocket_allen.conf":
+        notes = [
+            "# 公开模板：请先在 Shadowrocket 首页添加自己的订阅，配置文件不保存订阅地址。",
+            "# 私人设备、服务域名与地址应仅保存在本地副本中。",
+            "# 请将首页订阅命名为「订阅一」；可选添加「订阅二」。",
+        ]
     if filename == "egern_byallen.yaml":
         text = text.replace(
             "\ninclude_all_networks: false\ninclude_apns: false\n",
@@ -1247,6 +1496,7 @@ def generate(
         "allenloon.lcf": sanitize_loon,
         "mihomo_byallen.yaml": sanitize_mihomo,
         "egern_byallen.yaml": sanitize_egern,
+        "shadowrocket_byallen.conf": sanitize_shadowrocket,
     }
     policy = load_privacy_policy(source_dir, privacy_file)
     outputs: dict[str, str] = {}

@@ -16,7 +16,7 @@ RULESET_SPECS = (
     ("PT", "Domain", None),
     ("shop", "shopping", None),
 )
-CLASSICAL_TARGETS = ("Mihomo", "Surge", "Loon")
+CLASSICAL_TARGETS = ("Mihomo", "Surge", "Loon", "Shadowrocket")
 DOMAIN_RE = re.compile(
     r"(?=.{1,253}\Z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+"
     r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\Z"
@@ -274,6 +274,7 @@ def build_outputs(root: Path) -> dict[Path, str]:
         "Surge": "surge",
         "QuantumultX": "quantumultx",
         "Loon": "classical",
+        "Shadowrocket": "classical",
     }
     for _, policy, directory, slug in CUSTOM_SOURCE_SPECS:
         source, rules = custom_sources[policy]

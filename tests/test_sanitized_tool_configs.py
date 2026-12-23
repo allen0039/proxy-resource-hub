@@ -20,6 +20,7 @@ CONFIG_NAMES = {
     "surge_ios_allen.conf",
     "quantumultx_allen.conf",
     "loon_allen.lcf",
+    "shadowrocket_allen.conf",
 }
 NON_EGERN_CONFIG_NAMES = CONFIG_NAMES - {"egern_byallen.yaml"}
 
@@ -729,12 +730,17 @@ default_proxy_group: Proxy
                           if line.startswith(prefix + HOME_POLICY_NAME + ("," if prefix else " ="))]
             with self.subTest(name=name, check="home group"):
                 self.assertEqual(1, len(home_lines))
-                self.assertIn(HOME_ICON_URL, home_lines[0])
+                if name != "shadowrocket_allen.conf":
+                    self.assertIn(HOME_ICON_URL, home_lines[0])
                 if name == "quantumultx_allen.conf":
                     self.assertIn("server-tag-regex=(?i)(家宽|verizon$|blossom)", home_lines[0])
                 elif name == "loon_allen.lcf":
                     self.assertIn("select,家宽,", home_lines[0])
                     self.assertIn('家宽 = NameRegex, FilterKey = "(?i)(家宽|verizon$|blossom)"', text)
+                elif name == "shadowrocket_allen.conf":
+                    self.assertIn("select,", home_lines[0])
+                    self.assertIn("家宽", home_lines[0])
+                    self.assertIn("verizon$", home_lines[0])
                 else:
                     self.assertIn("select,", home_lines[0])
                     self.assertIn("policy-regex-filter=(?i)(家宽|verizon$|blossom)", home_lines[0])
@@ -980,7 +986,8 @@ default_proxy_group: Proxy
                     self.assertNotIn("Tailscale策略", groups)
                 self.assertIn("台湾节点", groups["国外媒体"])
                 self.assertTrue({"GitHub", "Docker", "巴哈姆特"}.isdisjoint(groups))
-                self.assertIn(DEVELOPMENT_ICON_URL, routing.read(name))
+                if name != "shadowrocket_allen.conf":
+                    self.assertIn(DEVELOPMENT_ICON_URL, routing.read(name))
                 self.assertIn(("DOMAIN", "api.github.com", "开发服务"), routing.local(name))
                 remotes = routing.remote(name)
                 for service, expected in (("github", "开发服务"), ("docker", "开发服务"), ("bahamut", "国外媒体")):
@@ -1125,6 +1132,11 @@ default_proxy_group: Proxy
                     self.assertEqual(names[1:], [group["name"] for group in groups if "urls_disabled" in group])
                     self.assertEqual(names[0], config["default_subscription_group"])
                     self.assertEqual(names[:1], next(group["policies"] for group in groups if group["name"] == "All Server"))
+                elif filename == "shadowrocket_allen.conf":
+                    self.assertIn("订阅一节点 = select,订阅一,use=true", text)
+                    self.assertIn("订阅二节点 = select,订阅二,use=true", text)
+                    self.assertIn("# 订阅二 = 获取到的订阅链接", text)
+                    self.assertNotIn("订阅三", text)
                 else:
                     prefix = (
                         r"获取到的订阅链接, tag=(订阅.)" if filename.startswith("quantumultx_")

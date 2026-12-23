@@ -39,6 +39,9 @@ class OtherRegionPolicyTest(unittest.TestCase):
             if path.name.startswith("surge"):
                 line = ini_line(text, "台湾节点 = select,")
                 expression = line.split("policy-regex-filter=")[1].split(",")[0]
+            elif path.name.startswith("shadowrocket"):
+                line = ini_line(text, "台湾节点 = select,")
+                expression = line.split("policy-regex-filter=")[1].split(",hidden=")[0]
             elif path.name.startswith("quantumult"):
                 line = ini_line(text, "static=台湾节点,")
                 expression = line.split("server-tag-regex=")[1].split(",")[0]

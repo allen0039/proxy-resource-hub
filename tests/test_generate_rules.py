@@ -35,7 +35,7 @@ QX_CUSTOM_TYPES = {
     "DOMAIN-SUFFIX": "host-suffix",
     "DOMAIN-KEYWORD": "host-keyword",
 }
-REGIONAL_CLIENTS = ("Mihomo", "Surge", "QuantumultX", "Loon")
+REGIONAL_CLIENTS = ("Mihomo", "Surge", "Shadowrocket", "QuantumultX", "Loon")
 REGIONAL_SLUGS = tuple(REGIONAL_POLICY_FILES.values())
 UU_REMOTE_SOURCE = "Rules/Source/allenrules/uuyuancheng.list"
 UU_REMOTE_RULES = (
@@ -131,6 +131,7 @@ class RuleGeneratorTests(unittest.TestCase):
         expected_row = (
             f"| 自定义直连 | [订阅]({base_url}/Mihomo/Custom/direct.list) | "
             f"[订阅]({base_url}/Surge/Custom/direct.list) | "
+            f"[订阅]({base_url}/Shadowrocket/Custom/direct.list) | "
             f"[订阅]({base_url}/QuantumultX/Custom/direct.list) | "
             f"[订阅]({base_url}/Loon/Custom/direct.list) |"
         )
@@ -174,7 +175,7 @@ class RuleGeneratorTests(unittest.TestCase):
             encoding="utf-8"
         )
 
-        self.assertIn("六份公开模板默认启用", config_readme)
+        self.assertIn("七份公开模板默认启用", config_readme)
         self.assertIn("Rules/Source/allenrules/", config_readme)
         self.assertIn("六个源文件", config_readme)
         self.assertNotIn("Rules/Source/Custom/allenrules.list", config_readme)
@@ -194,8 +195,8 @@ class RuleGeneratorTests(unittest.TestCase):
         generator = load_generator()
         outputs = generator.build_outputs(ROOT)
 
-        self.assertEqual(52, len(outputs))
-        for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
+        self.assertEqual(62, len(outputs))
+        for client in REGIONAL_CLIENTS:
             for ruleset in ("ai", "direct-ai"):
                 expected = ROOT / "Rules" / client / "AI" / f"{ruleset}.list"
                 self.assertIn(expected, outputs)
@@ -239,7 +240,7 @@ class RuleGeneratorTests(unittest.TestCase):
         outputs = generator.build_outputs(ROOT)
         direct_rules = source_rules("DIRECT")
 
-        for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
+        for client in REGIONAL_CLIENTS:
             with self.subTest(client=client):
                 path = ROOT / "Rules" / client / "Custom" / "direct.list"
                 self.assertIn(path, outputs)
@@ -268,7 +269,7 @@ class RuleGeneratorTests(unittest.TestCase):
     def test_regional_outputs_include_all_clients_and_policies(self):
         generator = load_generator()
         outputs = generator.build_outputs(ROOT)
-        for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
+        for client in REGIONAL_CLIENTS:
             for slug in PUBLISHED_REGIONAL_POLICY_FILES.values():
                 with self.subTest(client=client, slug=slug):
                     self.assertIn(
@@ -286,7 +287,7 @@ class RuleGeneratorTests(unittest.TestCase):
 
         for policy, slug in PUBLISHED_REGIONAL_POLICY_FILES.items():
             rules = source_rules(policy)
-            for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
+            for client in REGIONAL_CLIENTS:
                 with self.subTest(policy=policy, client=client):
                     content = outputs[
                         ROOT / "Rules" / client / "Custom" / f"{slug}.list"
@@ -310,7 +311,7 @@ class RuleGeneratorTests(unittest.TestCase):
         outputs = generator.build_outputs(ROOT)
 
         for slug in RETIRED_REGIONAL_SLUGS:
-            for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
+            for client in REGIONAL_CLIENTS:
                 with self.subTest(client=client, slug=slug):
                     path = ROOT / "Rules" / client / "Custom" / f"{slug}.list"
                     self.assertNotIn(path, outputs)
@@ -589,6 +590,7 @@ class RuleGeneratorTests(unittest.TestCase):
         for path in (
             ROOT / "Rules" / "Mihomo" / "Custom" / "eu.list",
             ROOT / "Rules" / "Surge" / "Custom" / "eu.list",
+            ROOT / "Rules" / "Shadowrocket" / "Custom" / "eu.list",
             ROOT / "Rules" / "QuantumultX" / "Custom" / "eu.list",
             ROOT / "Rules" / "Loon" / "Custom" / "eu.list",
             ROOT / "Rules" / "Egern" / "Custom" / "eu.yaml",
@@ -604,7 +606,7 @@ class RuleGeneratorTests(unittest.TestCase):
             for line in source.read_text(encoding="utf-8").splitlines()
             if line and not line.startswith("#")
         }
-        for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
+        for client in REGIONAL_CLIENTS:
             path = ROOT / "Rules" / client / "AI" / "ai.list"
             content = outputs[path]
             for domain in source_domains:
@@ -639,7 +641,7 @@ class RuleGeneratorTests(unittest.TestCase):
             if line and not line.startswith("#")
         )
 
-        for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
+        for client in REGIONAL_CLIENTS:
             google_path = ROOT / "Rules" / client / "Google" / "google.list"
             ai_path = ROOT / "Rules" / client / "AI" / "ai.list"
             self.assertIn(google_path, outputs)
@@ -670,7 +672,7 @@ class RuleGeneratorTests(unittest.TestCase):
             if line and not line.startswith("#")
         )
 
-        for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
+        for client in REGIONAL_CLIENTS:
             path = ROOT / "Rules" / client / "PT" / "Domain.list"
             self.assertIn(path, outputs)
             rule_lines = tuple(
@@ -699,7 +701,7 @@ class RuleGeneratorTests(unittest.TestCase):
             if line and not line.startswith("#")
         }
 
-        for client in ("Mihomo", "Surge", "QuantumultX", "Loon"):
+        for client in REGIONAL_CLIENTS:
             path = ROOT / "Rules" / client / "shop" / "shopping.list"
             self.assertIn(path, outputs)
             content = outputs[path]

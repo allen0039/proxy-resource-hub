@@ -1,0 +1,11 @@
+# Generated from Rules/Source/AI/direct-ai.txt by tools/generate_rules.py. Do not edit.
+
+# Allen 维护的公益 AI 服务
+DOMAIN-SUFFIX,abrdns.com
+DOMAIN-SUFFIX,muyuan.do
+DOMAIN-SUFFIX,7r.fit
+DOMAIN-SUFFIX,muapi.cn
+
+
+# DeepSeek API / Web 服务直连，覆盖通用 AI 代理规则
+DOMAIN-SUFFIX,deepseek.com

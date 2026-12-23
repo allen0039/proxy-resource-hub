@@ -1,0 +1,47 @@
+# Generated from Rules/Source/AI/ai.txt by tools/generate_rules.py. Do not edit.
+
+# OpenAI / ChatGPT 服务
+DOMAIN-SUFFIX,openai.com
+DOMAIN-SUFFIX,chatgpt.com
+DOMAIN-SUFFIX,oaistatic.com
+DOMAIN-SUFFIX,oaiusercontent.com
+DOMAIN-SUFFIX,openaiapi-site.azureedge.net
+DOMAIN-SUFFIX,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
+
+# Anthropic / Claude 服务
+DOMAIN-SUFFIX,anthropic.com
+DOMAIN-SUFFIX,claude.ai
+
+# Google AI / Gemini 由 Google 策略组处理，不放入通用 AI 规则。
+
+# Cloudflare AI 服务
+DOMAIN-SUFFIX,gateway.ai.cloudflare.com
+
+# Microsoft Copilot / GitHub Copilot 服务
+DOMAIN-SUFFIX,copilot.microsoft.com
+DOMAIN-SUFFIX,copilot.cloud.microsoft
+DOMAIN-SUFFIX,edgeservices.bing.com
+DOMAIN-SUFFIX,default.exp-tas.com
+DOMAIN-SUFFIX,copilot-proxy.githubusercontent.com
+DOMAIN-SUFFIX,origin-tracker.githubusercontent.com
+DOMAIN-SUFFIX,copilot-telemetry.githubusercontent.com
+DOMAIN-SUFFIX,githubcopilot.com
+
+# Perplexity / Poe 服务
+DOMAIN-SUFFIX,perplexity.ai
+DOMAIN-SUFFIX,poe.com
+
+# xAI / Grok 服务
+DOMAIN-SUFFIX,grok.com
+DOMAIN-SUFFIX,x.ai
+
+# 其他常用 AI 工具
+DOMAIN-SUFFIX,character.ai
+DOMAIN-SUFFIX,clawhub.ai
+DOMAIN-SUFFIX,midjourney.com
+DOMAIN-SUFFIX,open-meteo.com
+DOMAIN-SUFFIX,runwayml.com
+DOMAIN-SUFFIX,notebooklm.google.com
+
+# 中转站
+DOMAIN-SUFFIX,flyapi.tech

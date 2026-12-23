@@ -80,7 +80,7 @@ rule-providers: {{}}
             name: (ROOT / "Configs/tool_config" / name).read_text()
             for name in sanitizer.CONFIG_NAMES
         }
-        self.assertEqual(6, len(outputs))
+        self.assertEqual(7, len(outputs))
         sanitizer.validate_sanitized_outputs(outputs)
 
     def test_mihomo_tailscale_is_off_by_default_and_the_example_can_be_enabled(self):
