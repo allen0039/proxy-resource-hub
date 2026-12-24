@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/non_ip/ai.conf
-# Rule count: 60
+# Rule count: 61
 
 domain_set:
   - "claude.site"
@@ -22,6 +22,7 @@ domain_set:
   - "bridge.claudeusercontent.com"
   - "server.self-serve.windsurf.com"
   - "robinfrontend-pa.googleapis.com"
+  - "geminiweb-pa.clients6.google.com"
   - "alkalicore-pa.clients6.google.com"
   - "daily-cloudcode-pa.googleapis.com"
   - "daily-cloudcode-pa.sandbox.googleapis.com"
