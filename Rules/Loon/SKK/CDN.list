@@ -3,9 +3,9 @@
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/cdn.conf
 # Source: https://ruleset.skk.moe/List/non_ip/cdn.conf
-# Upstream Last Updated: 2026-12-17T15:29:00.687Z (domainset)
+# Upstream Last Updated: 2026-12-24T12:55:00.849Z (domainset)
 # Upstream Last Updated: 2026-12-17T15:29:00.422Z (non_ip)
-# Rule count: 4788
+# Rule count: 4789
 
 DOMAIN,0x0.st
 DOMAIN,eep.io
@@ -1136,6 +1136,7 @@ DOMAIN,cdn.arduino.cc
 DOMAIN,cdn.builder.io
 DOMAIN,cdn.candid.org
 DOMAIN,cdn.channel.io
+DOMAIN,cdn.cnstrc.com
 DOMAIN,cdn.concert.io
 DOMAIN-SUFFIX,cdn.cwinfo.net
 DOMAIN,cdn.cxense.com
