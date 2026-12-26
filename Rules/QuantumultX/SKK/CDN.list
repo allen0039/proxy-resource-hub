@@ -3,9 +3,9 @@
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/cdn.conf
 # Source: https://ruleset.skk.moe/List/non_ip/cdn.conf
-# Upstream Last Updated: 2026-12-24T12:55:00.849Z (domainset)
+# Upstream Last Updated: 2026-12-26T15:44:36.868Z (domainset)
 # Upstream Last Updated: 2026-12-17T15:29:00.422Z (non_ip)
-# Rule count: 4789
+# Rule count: 4792
 
 host, 0x0.st, proxy
 host, eep.io, proxy
@@ -1561,6 +1561,7 @@ host, data.osmand.net, proxy
 host, dims.apnews.com, proxy
 host-suffix, divio-media.net, proxy
 host, dl.airdroid.com, proxy
+host-suffix, elfsightcdn.com, proxy
 host, embed.twitch.tv, proxy
 host, es.pinkbike.org, proxy
 host, eu1.hamreus.com, proxy
@@ -3004,6 +3005,7 @@ host-suffix, media.amplience.net, proxy
 host, media.breitbart.com, proxy
 host, media.crazyshit.com, proxy
 host, media.glassdoor.com, proxy
+host, media.jewelfeed.com, proxy
 host, media.karousell.com, proxy
 host, media.newyorker.com, proxy
 host, media.shopimind.com, proxy
@@ -3127,6 +3129,7 @@ host, assets-fe.change.org, proxy
 host, assets-v2.i-scmp.com, proxy
 host, assets.bitwarden.com, proxy
 host, assets.cloudpilot.ai, proxy
+host, assets.coderabbit.ai, proxy
 host, assets.coingecko.com, proxy
 host, assets.dnsfilter.com, proxy
 host, assets.endorsely.com, proxy
