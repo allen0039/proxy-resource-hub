@@ -3,9 +3,9 @@
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/cdn.conf
 # Source: https://ruleset.skk.moe/List/non_ip/cdn.conf
-# Upstream Last Updated: 2026-12-26T15:44:36.868Z (domainset)
+# Upstream Last Updated: 2026-12-27T10:35:05.782Z (domainset)
 # Upstream Last Updated: 2026-12-17T15:29:00.422Z (non_ip)
-# Rule count: 4792
+# Rule count: 4796
 
 host, 0x0.st, proxy
 host, eep.io, proxy
@@ -836,6 +836,7 @@ host, auth.split.io, proxy
 host-suffix, awsstatic.com, proxy
 host, badge.fury.io, proxy
 host-suffix, bbystatic.com, proxy
+host-suffix, bgbstatic.com, proxy
 host-suffix, bigcontent.io, proxy
 host-suffix, bitgetimg.com, proxy
 host-suffix, bnbstatic.com, proxy
@@ -1150,6 +1151,7 @@ host-suffix, cdn.ifixit.com, proxy
 host, cdn.inviter.co, proxy
 host, cdn.ipwhois.io, proxy
 host, cdn.jitbit.com, proxy
+host, cdn.jjdsn.site, proxy
 host, cdn.kinsta.com, proxy
 host, cdn.logbase.io, proxy
 host, cdn.masto.host, proxy
@@ -1604,6 +1606,7 @@ host, img.177pica.com, proxy
 host, img.appledb.dev, proxy
 host, img.apponic.com, proxy
 host, img.freepik.com, proxy
+host, img.gurenla.com, proxy
 host, img.javynow.com, proxy
 host, img.logokit.com, proxy
 host, img.ltyears.com, proxy
@@ -3120,6 +3123,7 @@ host, widget.usepylon.com, proxy
 host, widget.usersnap.com, proxy
 host, wpmedia.tealium.com, proxy
 host, www-static.ripe.net, proxy
+host, wwwfile.realtek.com, proxy
 host-suffix, aayinltcs.arduino.cc, proxy
 host, appassets.mvtdev.com, proxy
 host, apps.bazaarvoice.com, proxy
