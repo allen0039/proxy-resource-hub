@@ -28,4 +28,5 @@ host-suffix, api.daidaio.com, proxy
 host-suffix, anyrouter.top, proxy
 host-suffix, zzzcoding.org, proxy
 host-suffix, hybgzs.com, proxy
+host-keyword, cindy, proxy
 host-suffix, novixlink.com, proxy
