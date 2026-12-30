@@ -13,18 +13,18 @@ disable-stun = false
 udp-fallback-mode = REJECT
 sni-sniffing = true
 disconnect-on-policy-change = true
-domain-reject-mode = DNS
-dns-reject-mode = LoopbackIP
+domain-reject-mode = Request
+dns-reject-mode = NoAnswer
 
 # 路由与 DNS
-skip-proxy = 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,localhost,*.local,e.crashlynatics.com
-real-ip = apple.com,*.apple.com,icloud.com,*.icloud.com,icloud-content.com,*.icloud-content.com,me.com,*.me.com,apple-cloudkit.com,*.apple-cloudkit.com,apple-livephotoskit.com,*.apple-livephotoskit.com
+skip-proxy = 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,localhost,*.local,e.crashlytics.com
+real-ip = apple.com,*.apple.com,icloud.com,*.icloud.com,icloud-content.com,*.icloud-content.com,me.com,*.me.com,apple-cloudkit.com,*.apple-cloudkit.com,apple-livephotoskit.com,*.apple-livephotoskit.com,*.weixin.qq.com,*.wx.qq.com,*.wechat.com,*.weixin.com,*.tenpay.com,*.wechatpay.cn,*.servicewechat.com,*.qpic.cn,*.qlogo.cn
 # 默认不接管 APNs；17.0.0.0/8 绕过 TUN（也影响该网段的其他 Apple 服务）。
 # 开启方法：从 bypass-tun 删除 17.0.0.0/8，取消 Apple Push 组和远程 APNs 规则注释，
 # 将本地 push.apple.com 规则的 DIRECT 改为 Apple Push，并在组内选择出口。
 bypass-tun = 17.0.0.0/8,10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.51.100.0/24,203.0.113.0/24,224.0.0.0/4,255.255.255.255/32
-# 公共 DNS 与 Surge iPhone 一致；本地域名继续走系统解析。
-dns-server = 223.5.5.5,223.6.6.6
+# 优先系统 DNS + 腾讯/阿里公共 DNS，兼顾国内 CDN 就近解析与兜底。
+dns-server = system,119.29.29.29,223.5.5.5
 hijack-dns = 8.8.8.8:53,8.8.4.4:53
 
 # Wi-Fi 访问与测速
@@ -264,13 +264,12 @@ https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/A
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/PT/Domain.list, policy=日本节点, tag=PT站点, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ChinaTelecom/ChinaTelecom.list, policy=DIRECT, tag=中国电信, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/iCloud/iCloud.list, policy=DIRECT, tag=iCloud直连, enabled=true
-https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/master/anti-ad-surge.txt, policy=REJECT, tag=基础去广告·anti-AD, enabled=true
 https://ruleset.skk.moe/List/non_ip/reject.conf, policy=REJECT, tag=基础去广告·补充, enabled=true
 https://ruleset.skk.moe/List/non_ip/reject-no-drop.conf, policy=REJECT-NO-DROP, tag=PCDN限制, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/BiliBili/BiliBili.list, policy=哔哩哔哩, tag=哔哩哔哩, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ChinaMedia/ChinaMedia_Resolve.list, policy=国内媒体, tag=国内媒体·ChinaMedia_Resolve, enabled=true
 https://ruleset.skk.moe/List/non_ip/domestic.conf, policy=DIRECT, tag=国内域名直连, enabled=true
-https://raw.githubusercontent.com/QuixoticHeart/rule-set/ruleset/loon/speedtest.list, policy=测速, tag=测速端点, enabled=true
+https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Speedtest/Speedtest.list, policy=测速, tag=测速端点, enabled=true
 https://raw.githubusercontent.com/QuixoticHeart/rule-set/ruleset/loon/apple-cn.list, policy=DIRECT, tag=Apple国内直连, enabled=true
 https://ruleset.skk.moe/List/non_ip/microsoft_cdn.conf, policy=DIRECT, tag=微软下载直连, enabled=true
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/AI/ai.list, policy=AI, tag=AI自有规则, enabled=true
@@ -316,24 +315,11 @@ https://ruleset.skk.moe/List/ip/china_ip.conf, policy=DIRECT, tag=中国大陆IP
 # https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/uuyuancheng.list, policy=DIRECT, tag=UU远程, enabled=false
 
 [Plugin]
-https://raw.githubusercontent.com/w0ven/po0fw/main/loon/po0-firewall-whitelist.plugin, enabled=false
-https://kelee.one/Tool/Loon/Lpx/BlockAdvertisers.lpx, enabled=false
-https://yfamilys.com/plugin/adlite.plugin, enabled=false
-https://raw.githubusercontent.com/zqzess/rule_for_quantumultX/master/Loon/Plugin/FanQieNovel.plugin, enabled=false
-
 # 所有插件默认关闭；MitM 类插件需安装并信任 [Mitm] 证书后再启用。
-
-https://kelee.one/Tool/Loon/Lpx/YouTube_remove_ads.lpx, tag=YouTube去除广告, enabled=false
-https://kelee.one/Tool/Loon/Lpx/FleaMarket_remove_ads.lpx, enabled=false
-https://kelee.one/Tool/Loon/Lpx/Cainiao_remove_ads.lpx, enabled=false
+https://raw.githubusercontent.com/w0ven/po0fw/main/loon/po0-firewall-whitelist.plugin, tag=po0自动加白, enabled=false
 https://kelee.one/Tool/Loon/Lpx/RedPaper_remove_ads.lpx, tag=小红书去广告去水印, enabled=false
-https://kelee.one/Tool/Loon/Lpx/Amap_remove_ads.lpx, enabled=false
-https://kelee.one/Tool/Loon/Lpx/FenBi_remove_ads.lpx, enabled=false
-https://kelee.one/Tool/Loon/Lpx/MailMaster_remove_ads.lpx, enabled=false
-https://kelee.one/Tool/Loon/Lpx/ColorfulClouds_remove_ads.lpx, enabled=false
-https://kelee.one/Tool/Loon/Lpx/Bilibili_remove_ads.lpx, enabled=false
-https://kelee.one/Tool/Loon/Lpx/BoxJs.lpx, enabled=false
-https://kelee.one/Tool/Loon/Lpx/DragonRead_remove_ads.lpx, tag=番茄小说去广告, enabled=false
+https://kelee.one/Tool/Loon/Lpx/Bilibili_remove_ads.lpx, tag=Bilibili去广告, enabled=false
+https://kelee.one/Tool/Loon/Lpx/BoxJs.lpx, tag=BoxJs, enabled=false
 https://raw.githubusercontent.com/zqzess/rule_for_quantumultX/master/Loon/Plugin/SkipProxy.plugin, tag=SkipProxy, enabled=false
 https://kelee.one/Tool/Loon/Lpx/Node_detection_tool.lpx, tag=节点解锁检测, enabled=false
 

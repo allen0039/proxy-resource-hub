@@ -102,9 +102,9 @@ def assert_stage_order(test, name):
     def at(*tokens):
         return next(i for i,u in enumerate(urls) if any(t in u for t in tokens))
     positions = [
-        at('ChinaTelecom'), at('/anti-ad-', '/Rules/Ads_SukkaW.', '/domainset/reject'),
+        at('ChinaTelecom'), at('/anti-ad-', '/Rules/Ads_SukkaW.', '/domainset/reject', '/non_ip/reject'),
         at('/BiliBili/', '/Bilibili.yaml'), at('/egern/cn.yaml', '/non_ip/domestic'),
-        at('/speedtest.', '/domainset/speedtest'), at('/AI/ai.'),
+        at('/speedtest.', '/Speedtest.', '/domainset/speedtest'), at('/AI/ai.'),
         at('/Google/Google.', '/Rules/Google.yaml', '/egern/google.yaml'),
         at('/ProxyMedia.', '/non_ip/stream'), at('/shop/shopping.'),
         at('/SKK/CDN.', '/domainset/cdn'), at('/Rules/Proxy.yaml', '/non_ip/global'),

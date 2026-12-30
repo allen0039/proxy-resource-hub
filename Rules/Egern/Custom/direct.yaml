@@ -2,6 +2,13 @@
 
 domain_set:
   - "qbittorrent-nox"
+  - "dns.wechat.com"
+  - "udns.weixin.qq.com"
+  - "aedns.weixin.qq.com"
+  - "apd-pcdnwxlogin.teg.tencent-cloud.net"
+  - "apd-pcdnwxnat.teg.tencent-cloud.net"
+  - "apd-pcdnwxstat.teg.tencent-cloud.net"
+  - "wxaintpcos.wxqcloud.qq.com.cn"
   - "steampipe.akamaized.net"
 domain_suffix_set:
   - "synology.cn"
@@ -21,6 +28,14 @@ domain_suffix_set:
   - "sdkapp.uve.weibo.com"
   - "ucweb.com"
   - "amemv.com"
+  - "tenpay.com"
+  - "wechatpay.cn"
+  - "servicewechat.com"
+  - "wechat.com"
+  - "weixin.com"
+  - "weixinbridge.com"
+  - "qpic.cn"
+  - "qlogo.cn"
   - "v4.plex.tv"
   - "videohack.shop"
   - "steamcontent.com"
