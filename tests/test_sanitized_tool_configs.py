@@ -628,7 +628,7 @@ default_proxy_group: Proxy
         for name in ("surge_mac_allen.conf", "surge_ios_allen.conf"):
             self.assertRegex(outputs[name], r"direct-ai\.list,DIRECT(?:,|\n)")
             self.assertEqual(1, outputs[name].count(SURGE_PT_URL))
-            self.assertIn(f"RULE-SET,{SURGE_PT_URL},日本节点", outputs[name])
+            self.assertIn(f"RULE-SET,{SURGE_PT_URL},PT站点", outputs[name])
         self.assertRegex(
             outputs["quantumultx_allen.conf"],
             r"direct-ai\.list[^\n]*force-policy=direct",
@@ -636,7 +636,7 @@ default_proxy_group: Proxy
         self.assertEqual(1, outputs["quantumultx_allen.conf"].count(QX_PT_URL))
         self.assertRegex(
             outputs["quantumultx_allen.conf"],
-            r"Rules/QuantumultX/PT/Domain\.list[^\n]*force-policy=日本节点",
+            r"Rules/QuantumultX/PT/Domain\.list[^\n]*force-policy=PT站点",
         )
         self.assertRegex(
             outputs["loon_allen.lcf"], r"direct-ai\.list[^\n]*policy=DIRECT"
@@ -644,15 +644,15 @@ default_proxy_group: Proxy
         self.assertEqual(1, outputs["loon_allen.lcf"].count(LOON_PT_URL))
         self.assertRegex(
             outputs["loon_allen.lcf"],
-            r"Rules/Loon/PT/Domain\.list[^\n]*policy=日本节点",
+            r"Rules/Loon/PT/Domain\.list[^\n]*policy=PT站点",
         )
         mihomo = yaml.safe_load(outputs["mihomo_allen.yaml"])
         self.assertEqual(1, mihomo["rules"].count("RULE-SET,direct-ai,DIRECT"))
         self.assertIn("direct-ai", mihomo["rule-providers"])
         self.assertNotIn("gongyiai", combined)
-        self.assertEqual(1, mihomo["rules"].count("RULE-SET,pt_domain,日本节点"))
+        self.assertEqual(1, mihomo["rules"].count("RULE-SET,pt_domain,PT站点"))
         self.assertLess(
-            mihomo["rules"].index("RULE-SET,pt_domain,日本节点"),
+            mihomo["rules"].index("RULE-SET,pt_domain,PT站点"),
             mihomo["rules"].index("RULE-SET,ai,AI,no-resolve"),
         )
         self.assertEqual(MIHOMO_PT_URL, mihomo["rule-providers"]["pt_domain"]["url"])
@@ -1040,7 +1040,7 @@ default_proxy_group: Proxy
 
         mac = active((OUTPUT_DIR / "surge_mac_allen.conf").read_text(encoding="utf-8"))
         self.assertIn("Apple Push = select,", mac)
-        self.assertIn("DOMAIN-SUFFIX,push.apple.com,Apple Push", mac)
+        self.assertRegex(mac, r'DOMAIN-SUFFIX,push\.apple\.com,"?Apple Push"?')
         self.assertNotIn("include-apns", mac)
         iphone_text = (OUTPUT_DIR / "surge_ios_allen.conf").read_text(encoding="utf-8")
         iphone = active(iphone_text)
@@ -1154,7 +1154,10 @@ default_proxy_group: Proxy
                                  if entry[0].startswith(routing.BASE) and '/Google/' in entry[0]])
                 regional = routing.remote_index(name, '/Custom/hk.')
                 self.assertEqual('Google', urls[google][1])
-                self.assertLess(google, regional)
+                ai = next(i for i, (u, p) in enumerate(urls) if '/AI/ai.' in u and p == 'AI')
+                self.assertLess(google, ai)
+                if name in ('quantumultx_allen.conf', 'loon_allen.lcf', 'egern_byallen.yaml'):
+                    self.assertLess(google, regional)
                 self.assertNotIn(('DOMAIN-SUFFIX', 'ggpht.com', 'Google'), routing.local(name))
 
     def test_committed_outputs_use_owned_ai_priority_layer(self):

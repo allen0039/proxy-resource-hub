@@ -234,6 +234,7 @@ def sanitize_surge(text: str, slug: str) -> str:
         "http-api-tls",
         "external-controller-access",
         "secret",
+        "auth-key",
     }
 
     for line in lines:
@@ -267,6 +268,8 @@ def sanitize_surge(text: str, slug: str) -> str:
                 "# 请在本机配置代理节点。",
                 proxy_marker,
             )
+            if slug == "surge-mac" and line.strip() == "Tailnet = tailscale, section-name=home-tailnet":
+                output.append(line)
             if slug == "surge-iphone" and line.strip() in {
                 "# Tailscale 第 1 步：删掉下一行的「# 」，开启连接。",
                 "# Tailnet = tailscale, section-name=home-tailnet",
@@ -278,6 +281,9 @@ def sanitize_surge(text: str, slug: str) -> str:
                 output.append(line)
             continue
         if current == "rule" and _is_nonpublic_ip_routing_rule(line):
+            continue
+        if current.startswith("tailscale ") and key == "auth-key":
+            output.append("interactive-login = true")
             continue
         if key in secret_keys:
             output.append(line.split("=", 1)[0].rstrip() + " = CHANGE_ME")

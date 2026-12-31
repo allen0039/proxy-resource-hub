@@ -8,9 +8,10 @@ import yaml
 CONFIGS = Path(__file__).resolve().parents[1] / "Configs/tool_config"
 SURGE = ("surge_mac_allen.conf", "surge_ios_allen.conf")
 ACCEPTED_NODES = (
-    "United Kingdom 01", "Germany 01", "DE_01", "🇰🇷 Seoul 01", "Canada 01"
+    "🇰🇷 Seoul 01", "Canada 01",
 )
 EXCLUDED_NODES = (
+    "United Kingdom 01", "Germany 01", "DE_01",
     "Line-HiNet-01", "hinet02", "HINET", "🇨🇳 03",
     "🇬🇧 London 01", "🇩🇪 Berlin 01", "香港 01", "HK_01", "台湾 01",
     "日本 01", "SG_01", "US_01",
@@ -90,7 +91,7 @@ class OtherRegionPolicyTest(unittest.TestCase):
             other = ini_line(text, "其他地区 = select,")
             with self.subTest(config=name):
                 # Surge supplies its native DIRECT substitute when the group is empty.
-                self.assertIn('include-other-group="全部节点"', other)
+                self.assertRegex(other, r'include-other-group="?全部节点"?')
                 self.assertNotIn("其他地区兜底", text)
                 self.assertNotRegex(other, r",\s*DIRECT\s*(?:,|$)")
 

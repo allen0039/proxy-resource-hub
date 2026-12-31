@@ -3,6 +3,13 @@
 # 私人设备、服务域名与地址应仅保存在本地副本中。
 # Allen：https://github.com/allen0039
 # Loon 官方文档：https://nsloon.app/docs/intro
+#
+# 【Apple 推送通知 (APNs) 开启步骤】（默认关闭，由系统直连；文中搜「APNs 第」定位）
+# 1. [General] 从 bypass-tun 中删掉「17.0.0.0/8,」（注意：17.0.0.0/8 绕过也会影响该网段其他 Apple 服务）。
+# 2. [Proxy Group] 取消 Apple Push 策略组行首的「# 」。
+# 3. [Rule] 把「DOMAIN-SUFFIX,push.apple.com,DIRECT」末尾的 DIRECT 改为 Apple Push。
+# 4. [Remote Rule] 取消 apns.list 规则行首的「# 」（已预置 enabled=true，无需再改）。
+# 5. 重新载入配置，并在「Apple Push」策略组里选一个代理出口；关闭时按上述步骤改回即可。
 
 [General]
 # 网络与连接
@@ -19,9 +26,7 @@ dns-reject-mode = NoAnswer
 # 路由与 DNS
 skip-proxy = 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,localhost,*.local,e.crashlytics.com
 real-ip = apple.com,*.apple.com,icloud.com,*.icloud.com,icloud-content.com,*.icloud-content.com,me.com,*.me.com,apple-cloudkit.com,*.apple-cloudkit.com,apple-livephotoskit.com,*.apple-livephotoskit.com,*.weixin.qq.com,*.wx.qq.com,*.wechat.com,*.weixin.com,*.tenpay.com,*.wechatpay.cn,*.servicewechat.com,*.qpic.cn,*.qlogo.cn
-# 默认不接管 APNs；17.0.0.0/8 绕过 TUN（也影响该网段的其他 Apple 服务）。
-# 开启方法：从 bypass-tun 删除 17.0.0.0/8，取消 Apple Push 组和远程 APNs 规则注释，
-# 将本地 push.apple.com 规则的 DIRECT 改为 Apple Push，并在组内选择出口。
+# APNs 第 1 步：开启 APNs 接管时，删掉下一行开头的「17.0.0.0/8,」（该网段绕过也影响其他 Apple 服务）。
 bypass-tun = 17.0.0.0/8,10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.51.100.0/24,203.0.113.0/24,224.0.0.0/4,255.255.255.255/32
 # 优先系统 DNS + 腾讯/阿里公共 DNS，兼顾国内 CDN 就近解析与兜底。
 dns-server = system,119.29.29.29,223.5.5.5
@@ -94,7 +99,7 @@ Spotify = select,香港节点,日本节点,新加坡节点,美国节点,台湾�
 PayPal = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png
 
 Apple = select,DIRECT,Proxy,香港节点,日本节点,新加坡节点,美国节点,台湾节点,其他地区,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple.png
-# 只有要让 Apple 推送通知走代理时，才取消下一行注释。
+# APNs 第 2 步：删掉下一行行首的「# 」。
 # Apple Push = select,香港节点,日本节点,新加坡节点,美国节点,日本优选,美国优选,DIRECT,img-url = https://fastly.jsdelivr.net/gh/fmz200/wool_scripts@main/icons/apps/Apple_Messages.png
 Microsoft = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png
 OneDrive = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,Microsoft,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/OneDrive.png
@@ -103,6 +108,7 @@ OneDrive = select,香港节点,日本节点,新加坡节点,美国节点,台湾�
 游戏平台 = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/applegamecenter.png
 CDN = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cloudflare.png
 测速 = select,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,Proxy,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Speedtest.png
+PT站点 = select,DIRECT,香港节点,日本节点,新加坡节点,美国节点,台湾节点,欧洲节点,其他地区,日本优选,美国优选,RFC节点,Proxy,全部节点,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Download.png
 
 日本优选 = url-test,日本优选筛选,url = http://cp.cloudflare.com/generate_204,interval = 300,tolerance = 50,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png
 美国优选 = url-test,美国优选筛选,url = http://cp.cloudflare.com/generate_204,interval = 300,tolerance = 50,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png
@@ -120,8 +126,8 @@ RFC节点 = select,RFC,url = http://cp.cloudflare.com/generate_204,img-url = htt
 
 [Remote Filter]
 # 根据节点名称筛选地区，并排除回国、校园和游戏节点。
-All Server = NameRegex, FilterKey = "(?i)^(?!.*(直连|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|套餐到期|流量重置|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|群|交流群|官方群|用户群|群组|社群|群聊|贩卖|倒卖|防止|国内|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|GAME|\d{4}-\d{2}-\d{2}|\dG|Tailscale)).+$"
-RFC = NameRegex, FilterKey = "(?i)^(?=.*RFC)(?!.*(直连|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|套餐到期|流量重置|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|群|交流群|官方群|用户群|群组|社群|群聊|贩卖|倒卖|防止|国内|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|GAME|\d{4}-\d{2}-\d{2}|\dG)).+$"
+All Server = NameRegex, FilterKey = "(?i)^(?!.*(直连|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|套餐到期|流量重置|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|交流群|官方群|用户群|群组|社群|群聊|贩卖|倒卖|防止|国内|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|GAME|\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)?\s*(?:GB|TB)\b|Tailscale)).+$"
+RFC = NameRegex, FilterKey = "(?i)^(?=.*RFC)(?!.*(直连|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|套餐到期|流量重置|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|交流群|官方群|用户群|群组|社群|群聊|贩卖|倒卖|防止|国内|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|GAME|\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)?\s*(?:GB|TB)\b)).+$"
 家宽 = NameRegex, FilterKey = "(?i)(家宽|verizon$|blossom)"
 日本优选筛选 = NameRegex, FilterKey = "^(?=.*((?i)🇯🇵|日本|川日|东京|大阪|泉日|埼玉|(\b(JP|JPN|Japan)(\d+)?\b)))(?!.*((?i)家宽|verizon$|blossom|回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
 美国优选筛选 = NameRegex, FilterKey = "^(?=.*((?i)🇺🇸|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|(\b(US|USA|United States)(\d+)?\b)))(?!.*((?i)家宽|verizon$|blossom|回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
@@ -130,29 +136,25 @@ RFC = NameRegex, FilterKey = "(?i)^(?=.*RFC)(?!.*(直连|邀请|返利|循环|�
 日本 = NameRegex, FilterKey = "^(?=.*((?i)🇯🇵|日本|川日|东京|大阪|泉日|埼玉|(\b(JP|JPN|Japan)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
 美国 = NameRegex, FilterKey = "^(?=.*((?i)🇺🇸|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|(\b(US|USA|United States)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
 新加坡 = NameRegex, FilterKey = "^(?=.*((?i)🇸🇬|新加坡|狮城|(\b(SG|SGP|Singapore)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
-欧洲 = NameRegex, FilterKey = "(?i)^(?:(?:🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇪🇸|🇮🇹|🇵🇹|🇮🇪|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇭🇺|🇷🇴|🇧🇬|🇬🇷|🇷🇸|🇭🇷|🇸🇮|🇸🇰|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇮🇸|🇱🇺|🇲🇹|🇨🇾|🇦🇱|🇷🇺).*|.*(?:>>|>|→)\s*.*(?:(?:🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇪🇸|🇮🇹|🇵🇹|🇮🇪|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇭🇺|🇷🇴|🇧🇬|🇬🇷|🇷🇸|🇭🇷|🇸🇮|🇸🇰|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇮🇸|🇱🇺|🇲🇹|🇨🇾|🇦🇱|🇷🇺|Deutschland|Germany|France|Netherlands|Holland|Switzerland|Sweden|Norway|Finland|Denmark|United[ _-]?Kingdom|England|Spain|Italy|Portugal|Ireland|Belgium|Austria|Poland|Czech|Hungary|Romania|Bulgaria|Greece|Serbia|Croatia|Slovenia|Slovakia|Ukraine|Estonia|Latvia|Lithuania|Iceland|Luxembourg|Malta|Cyprus|Albania|Russia|欧洲|歐洲|欧盟|歐盟|Europe|European|德国|德國|法兰克福|法蘭克福|柏林|慕尼黑|英国|英國|伦敦|曼彻斯特|伯明翰|法国|法國|巴黎|马赛|里昂|荷兰|荷蘭|阿姆斯特丹|鹿特丹|瑞士|苏黎世|日内瓦|瑞典|斯德哥尔摩|挪威|奥斯陆|芬兰|芬蘭|赫尔辛基|丹麦|丹麥|哥本哈根|西班牙|马德里|巴塞罗那|意大利|罗马|米兰|葡萄牙|里斯本|爱尔兰|愛爾蘭|都柏林|比利时|比利時|布鲁塞尔|布魯塞爾|奥地利|奧地利|维也纳|維也納|波兰|波蘭|华沙|華沙|捷克|布拉格|匈牙利|布达佩斯|布達佩斯|罗马尼亚|羅馬尼亞|布加勒斯特|保加利亚|保加利亞|索非亚|索菲亚|希腊|希臘|雅典|塞尔维亚|塞爾維亞|贝尔格莱德|貝爾格萊德|克罗地亚|克羅地亞|萨格勒布|薩格勒布|斯洛文尼亚|斯洛文尼亞|卢布尔雅那|盧布爾雅那|斯洛伐克|布拉迪斯拉发|布拉迪斯拉發|乌克兰|烏克蘭|基辅|基輔|爱沙尼亚|愛沙尼亞|塔林|拉脱维亚|拉脫維亞|里加|立陶宛|维尔纽斯|維爾紐斯|冰岛|冰島|雷克雅未克|卢森堡|盧布爾|马耳他|馬耳他|塞浦路斯|賽普勒斯|阿尔巴尼亚|阿爾巴尼亞|俄罗斯|俄羅斯|莫斯科|圣彼得堡|聖彼得堡|DE|DEU|FR|FRA|NL|NLD|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|GB|GBR|UK|ES|ESP|IT|ITA|PT|PRT|IE|IRL|BE|BEL|AT|AUT|PL|POL|CZ|CZE|HU|HUN|RO|ROU|BG|BGR|GR|GRC|RS|SRB|HR|HRV|SI|SVN|SK|SVK|UA|UKR|EE|EST|LV|LVA|LT|LTU|IS|ISL|LU|LUX|MT|MLT|CY|CYP|AL|ALB|RU|RUS))$|.*(?:^|[._ -])(?:Deutschland|Germany|France|Netherlands|Holland|Switzerland|Sweden|Norway|Finland|Denmark|United[ _-]?Kingdom|England|Spain|Italy|Portugal|Ireland|Belgium|Austria|Poland|Czech|Hungary|Romania|Bulgaria|Greece|Serbia|Croatia|Slovenia|Slovakia|Ukraine|Estonia|Latvia|Lithuania|Iceland|Luxembourg|Malta|Cyprus|Albania|Russia|欧洲|歐洲|欧盟|歐盟|Europe|European|德国|德國|法兰克福|法蘭克福|柏林|慕尼黑|英国|英國|伦敦|曼彻斯特|伯明翰|法国|法國|巴黎|马赛|里昂|荷兰|荷蘭|阿姆斯特丹|鹿特丹|瑞士|苏黎世|日内瓦|瑞典|斯德哥尔摩|挪威|奥斯陆|芬兰|芬蘭|赫尔辛基|丹麦|丹麥|哥本哈根|西班牙|马德里|巴塞罗那|意大利|罗马|米兰|葡萄牙|里斯本|爱尔兰|愛爾蘭|都柏林|比利时|比利時|布鲁塞尔|布魯塞爾|奥地利|奧地利|维也纳|維也納|波兰|波蘭|华沙|華沙|捷克|布拉格|匈牙利|布达佩斯|布達佩斯|罗马尼亚|羅馬尼亞|布加勒斯特|保加利亚|保加利亞|索非亚|索菲亚|希腊|希臘|雅典|塞尔维亚|塞爾維亞|贝尔格莱德|貝爾格萊德|克罗地亚|克羅地亞|萨格勒布|薩格勒布|斯洛文尼亚|斯洛文尼亞|卢布尔雅那|盧布爾雅那|斯洛伐克|布拉迪斯拉发|布拉迪斯拉發|乌克兰|烏克蘭|基辅|基輔|爱沙尼亚|愛沙尼亞|塔林|拉脱维亚|拉脫維亞|里加|立陶宛|维尔纽斯|維爾紐斯|冰岛|冰島|雷克雅未克|卢森堡|盧布爾|马耳他|馬耳他|塞浦路斯|賽普勒斯|阿尔巴尼亚|阿爾巴尼亞|俄罗斯|俄羅斯|莫斯科|圣彼得堡|聖彼得堡|DE|DEU|FR|FRA|NL|NLD|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|GB|GBR|UK|ES|ESP|IT|ITA|PT|PRT|IE|IRL|BE|BEL|AT|AUT|PL|POL|CZ|CZE|HU|HUN|RO|ROU|BG|BGR|GR|GRC|RS|SRB|HR|HRV|SI|SVN|SK|SVK|UA|UKR|EE|EST|LV|LVA|LT|LTU|IS|ISL|LU|LUX|MT|MLT|CY|CYP|AL|ALB|RU|RUS)$)$"
-其他 = NameRegex, FilterKey = "(?i)^(?!.*Tailscale)(?!(?:(?:🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇪🇸|🇮🇹|🇵🇹|🇮🇪|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇭🇺|🇷🇴|🇧🇬|🇬🇷|🇷🇸|🇭🇷|🇸🇮|🇸🇰|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇮🇸|🇱🇺|🇲🇹|🇨🇾|🇦🇱|🇷🇺).*|.*(?:>>|>|→)\s*.*(?:(?:🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇪🇸|🇮🇹|🇵🇹|🇮🇪|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇭🇺|🇷🇴|🇧🇬|🇬🇷|🇷🇸|🇭🇷|🇸🇮|🇸🇰|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇮🇸|🇱🇺|🇲🇹|🇨🇾|🇦🇱|🇷🇺|Deutschland|Germany|France|Netherlands|Holland|Switzerland|Sweden|Norway|Finland|Denmark|United[ _-]?Kingdom|England|Spain|Italy|Portugal|Ireland|Belgium|Austria|Poland|Czech|Hungary|Romania|Bulgaria|Greece|Serbia|Croatia|Slovenia|Slovakia|Ukraine|Estonia|Latvia|Lithuania|Iceland|Luxembourg|Malta|Cyprus|Albania|Russia|欧洲|歐洲|欧盟|歐盟|Europe|European|德国|德國|法兰克福|法蘭克福|柏林|慕尼黑|英国|英國|伦敦|曼彻斯特|伯明翰|法国|法國|巴黎|马赛|里昂|荷兰|荷蘭|阿姆斯特丹|鹿特丹|瑞士|苏黎世|日内瓦|瑞典|斯德哥尔摩|挪威|奥斯陆|芬兰|芬蘭|赫尔辛基|丹麦|丹麥|哥本哈根|西班牙|马德里|巴塞罗那|意大利|罗马|米兰|葡萄牙|里斯本|爱尔兰|愛爾蘭|都柏林|比利时|比利時|布鲁塞尔|布魯塞爾|奥地利|奧地利|维也纳|維也納|波兰|波蘭|华沙|華沙|捷克|布拉格|匈牙利|布达佩斯|布達佩斯|罗马尼亚|羅馬尼亞|布加勒斯特|保加利亚|保加利亞|索非亚|索菲亚|希腊|希臘|雅典|塞尔维亚|塞爾維亞|贝尔格莱德|貝爾格萊德|克罗地亚|克羅地亞|萨格勒布|薩格勒布|斯洛文尼亚|斯洛文尼亞|卢布尔雅那|盧布爾雅那|斯洛伐克|布拉迪斯拉发|布拉迪斯拉發|乌克兰|烏克蘭|基辅|基輔|爱沙尼亚|愛沙尼亞|塔林|拉脱维亚|拉脫維亞|里加|立陶宛|维尔纽斯|維爾紐斯|冰岛|冰島|雷克雅未克|卢森堡|盧布爾|马耳他|馬耳他|塞浦路斯|賽普勒斯|阿尔巴尼亚|阿爾巴尼亞|俄罗斯|俄羅斯|莫斯科|圣彼得堡|聖彼得堡|DE|DEU|FR|FRA|NL|NLD|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|GB|GBR|UK|ES|ESP|IT|ITA|PT|PRT|IE|IRL|BE|BEL|AT|AUT|PL|POL|CZ|CZE|HU|HUN|RO|ROU|BG|BGR|GR|GRC|RS|SRB|HR|HRV|SI|SVN|SK|SVK|UA|UKR|EE|EST|LV|LVA|LT|LTU|IS|ISL|LU|LUX|MT|MLT|CY|CYP|AL|ALB|RU|RUS))$|.*(?:^|[._ -])(?:Deutschland|Germany|France|Netherlands|Holland|Switzerland|Sweden|Norway|Finland|Denmark|United[ _-]?Kingdom|England|Spain|Italy|Portugal|Ireland|Belgium|Austria|Poland|Czech|Hungary|Romania|Bulgaria|Greece|Serbia|Croatia|Slovenia|Slovakia|Ukraine|Estonia|Latvia|Lithuania|Iceland|Luxembourg|Malta|Cyprus|Albania|Russia|欧洲|歐洲|欧盟|歐盟|Europe|European|德国|德國|法兰克福|法蘭克福|柏林|慕尼黑|英国|英國|伦敦|曼彻斯特|伯明翰|法国|法國|巴黎|马赛|里昂|荷兰|荷蘭|阿姆斯特丹|鹿特丹|瑞士|苏黎世|日内瓦|瑞典|斯德哥尔摩|挪威|奥斯陆|芬兰|芬蘭|赫尔辛基|丹麦|丹麥|哥本哈根|西班牙|马德里|巴塞罗那|意大利|罗马|米兰|葡萄牙|里斯本|爱尔兰|愛爾蘭|都柏林|比利时|比利時|布鲁塞尔|布魯塞爾|奥地利|奧地利|维也纳|維也納|波兰|波蘭|华沙|華沙|捷克|布拉格|匈牙利|布达佩斯|布達佩斯|罗马尼亚|羅馬尼亞|布加勒斯特|保加利亚|保加利亞|索非亚|索菲亚|希腊|希臘|雅典|塞尔维亚|塞爾維亞|贝尔格莱德|貝爾格萊德|克罗地亚|克羅地亞|萨格勒布|薩格勒布|斯洛文尼亚|斯洛文尼亞|卢布尔雅那|盧布爾雅那|斯洛伐克|布拉迪斯拉发|布拉迪斯拉發|乌克兰|烏克蘭|基辅|基輔|爱沙尼亚|愛沙尼亞|塔林|拉脱维亚|拉脫維亞|里加|立陶宛|维尔纽斯|維爾紐斯|冰岛|冰島|雷克雅未克|卢森堡|盧布爾|马耳他|馬耳他|塞浦路斯|賽普勒斯|阿尔巴尼亚|阿爾巴尼亞|俄罗斯|俄羅斯|莫斯科|圣彼得堡|聖彼得堡|DE|DEU|FR|FRA|NL|NLD|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|GB|GBR|UK|ES|ESP|IT|ITA|PT|PRT|IE|IRL|BE|BEL|AT|AUT|PL|POL|CZ|CZE|HU|HUN|RO|ROU|BG|BGR|GR|GRC|RS|SRB|HR|HRV|SI|SVN|SK|SVK|UA|UKR|EE|EST|LV|LVA|LT|LTU|IS|ISL|LU|LUX|MT|MLT|CY|CYP|AL|ALB|RU|RUS)$)$)(?!.*(家宽|verizon$|blossom|🇭🇰|香港|(^|[^A-Za-z0-9])(HK|HKG|Hong([ _-]?Kong)?)([ _-]?\d+)?($|[^A-Za-z0-9])|🇹🇼|🇨🇳|HiNet|台湾|台北|(^|[^A-Za-z0-9])(TW|TWN|Tai|Taiwan)([ _-]?\d+)?($|[^A-Za-z0-9])|🇯🇵|日本|川日|东京|大阪|泉日|沪日|深日|埼玉|(^|[^A-Za-z0-9])(JP|JPN|Japan)([ _-]?\d+)?($|[^A-Za-z0-9])|🇸🇬|新加坡|狮城|(^|[^A-Za-z0-9])(SG|SGP|Singapore)([ _-]?\d+)?($|[^A-Za-z0-9])|🇺🇸|🇺🇲|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|(^|[^A-Za-z0-9])(US|USA|United[ _-]?States|States)([ _-]?\d+)?($|[^A-Za-z0-9])|直连|回国|校园|游戏|🎮|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|交流群|官方群|用户群|群组|社群|群聊|贩卖|倒卖|防止|国内|(^|[^A-Za-z0-9])(GAME|USE|USED|TOTAL|EXPIRE|EMAIL|Panel)($|[^A-Za-z0-9])|\d{4}-\d{2}-\d{2})).+"
+欧洲 = NameRegex, FilterKey = "(?i)^(?:(?:🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇪🇸|🇮🇹|🇵🇹|🇮🇪|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇭🇺|🇷🇴|🇧🇬|🇬🇷|🇷🇸|🇭🇷|🇸🇮|🇸🇰|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇮🇸|🇱🇺|🇲🇹|🇨🇾|🇦🇱|🇷🇺).*|.*(?:>>|>|→)\s*.*(?:(?:🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇪🇸|🇮🇹|🇵🇹|🇮🇪|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇭🇺|🇷🇴|🇧🇬|🇬🇷|🇷🇸|🇭🇷|🇸🇮|🇸🇰|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇮🇸|🇱🇺|🇲🇹|🇨🇾|🇦🇱|🇷🇺|欧洲|歐洲|欧盟|歐盟|德国|德國|法兰克福|法蘭克福|柏林|慕尼黑|英国|英國|伦敦|曼彻斯特|伯明翰|法国|法國|巴黎|马赛|里昂|荷兰|荷蘭|阿姆斯特丹|鹿特丹|瑞士|苏黎世|日内瓦|瑞典|斯德哥尔摩|挪威|奥斯陆|芬兰|芬蘭|赫尔辛基|丹麦|丹麥|哥本哈根|西班牙|马德里|巴塞罗那|意大利|罗马|米兰|葡萄牙|里斯本|爱尔兰|愛爾蘭|都柏林|比利时|比利時|布鲁塞尔|布魯塞爾|奥地利|奧地利|维也纳|維也納|波兰|波蘭|华沙|華沙|捷克|布拉格|匈牙利|布达佩斯|布達佩斯|罗马尼亚|羅馬尼亞|布加勒斯特|保加利亚|保加利亞|索非亚|索菲亚|希腊|希臘|雅典|塞尔维亚|塞爾維亞|贝尔格莱德|貝爾格萊德|克罗地亚|克羅地亞|萨格勒布|薩格勒布|斯洛文尼亚|斯洛文尼亞|卢布尔雅那|盧布爾雅那|斯洛伐克|布拉迪斯拉发|布拉迪斯拉發|乌克兰|烏克蘭|基辅|基輔|爱沙尼亚|愛沙尼亞|塔林|拉脱维亚|拉脫維亞|里加|立陶宛|维尔纽斯|維爾紐斯|冰岛|冰島|雷克雅未克|卢森堡|盧布爾|马耳他|馬耳他|塞浦路斯|賽普勒斯|阿尔巴尼亚|阿爾巴尼亞|俄罗斯|俄羅斯|莫斯科|圣彼得堡|聖彼得堡)|(?:^|[^A-Za-z0-9&])(?:Deutschland|Germany|France|Netherlands|Holland|Switzerland|Sweden|Norway|Finland|Denmark|United[ _-]?Kingdom|England|Spain|Italy|Portugal|Ireland|Belgium|Austria|Poland|Czech|Hungary|Romania|Bulgaria|Greece|Serbia|Croatia|Slovenia|Slovakia|Ukraine|Estonia|Latvia|Lithuania|Iceland|Luxembourg|Malta|Cyprus|Albania|Russia|Europe|European|DE|DEU|FR|FRA|NL|NLD|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|GB|GBR|UK|ES|ESP|IT|ITA|PT|PRT|IE|IRL|BE|BEL|AT|AUT|PL|POL|CZ|CZE|HU|HUN|RO|ROU|BG|BGR|GR|GRC|RS|SRB|HR|HRV|SI|SVN|SK|SVK|UA|UKR|EE|EST|LV|LVA|LT|LTU|IS|ISL|LU|LUX|MT|MLT|CY|CYP|AL|ALB|RU|RUS)(?:[ _-]?\d+)?(?:$|[^A-Za-z0-9&]))|.*(?:^|[._ -])(?:(?:欧洲|歐洲|欧盟|歐盟|德国|德國|法兰克福|法蘭克福|柏林|慕尼黑|英国|英國|伦敦|曼彻斯特|伯明翰|法国|法國|巴黎|马赛|里昂|荷兰|荷蘭|阿姆斯特丹|鹿特丹|瑞士|苏黎世|日内瓦|瑞典|斯德哥尔摩|挪威|奥斯陆|芬兰|芬蘭|赫尔辛基|丹麦|丹麥|哥本哈根|西班牙|马德里|巴塞罗那|意大利|罗马|米兰|葡萄牙|里斯本|爱尔兰|愛爾蘭|都柏林|比利时|比利時|布鲁塞尔|布魯塞爾|奥地利|奧地利|维也纳|維也納|波兰|波蘭|华沙|華沙|捷克|布拉格|匈牙利|布达佩斯|布達佩斯|罗马尼亚|羅馬尼亞|布加勒斯特|保加利亚|保加利亞|索非亚|索菲亚|希腊|希臘|雅典|塞尔维亚|塞爾維亞|贝尔格莱德|貝爾格萊德|克罗地亚|克羅地亞|萨格勒布|薩格勒布|斯洛文尼亚|斯洛文尼亞|卢布尔雅那|盧布爾雅那|斯洛伐克|布拉迪斯拉发|布拉迪斯拉發|乌克兰|烏克蘭|基辅|基輔|爱沙尼亚|愛沙尼亞|塔林|拉脱维亚|拉脫維亞|里加|立陶宛|维尔纽斯|維爾紐斯|冰岛|冰島|雷克雅未克|卢森堡|盧布爾|马耳他|馬耳他|塞浦路斯|賽普勒斯|阿尔巴尼亚|阿爾巴尼亞|俄罗斯|俄羅斯|莫斯科|圣彼得堡|聖彼得堡)|(?:Deutschland|Germany|France|Netherlands|Holland|Switzerland|Sweden|Norway|Finland|Denmark|United[ _-]?Kingdom|England|Spain|Italy|Portugal|Ireland|Belgium|Austria|Poland|Czech|Hungary|Romania|Bulgaria|Greece|Serbia|Croatia|Slovenia|Slovakia|Ukraine|Estonia|Latvia|Lithuania|Iceland|Luxembourg|Malta|Cyprus|Albania|Russia|Europe|European|DE|DEU|FR|FRA|NL|NLD|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|GB|GBR|UK|ES|ESP|IT|ITA|PT|PRT|IE|IRL|BE|BEL|AT|AUT|PL|POL|CZ|CZE|HU|HUN|RO|ROU|BG|BGR|GR|GRC|RS|SRB|HR|HRV|SI|SVN|SK|SVK|UA|UKR|EE|EST|LV|LVA|LT|LTU|IS|ISL|LU|LUX|MT|MLT|CY|CYP|AL|ALB|RU|RUS)(?:[ _-]?\d+)?(?:$|[^A-Za-z0-9&])))"
+其他 = NameRegex, FilterKey = "(?i)^(?!.*Tailscale)(?!(?:(?:🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇪🇸|🇮🇹|🇵🇹|🇮🇪|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇭🇺|🇷🇴|🇧🇬|🇬🇷|🇷🇸|🇭🇷|🇸🇮|🇸🇰|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇮🇸|🇱🇺|🇲🇹|🇨🇾|🇦🇱|🇷🇺).*|.*(?:>>|>|→)\s*.*(?:(?:🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇪🇸|🇮🇹|🇵🇹|🇮🇪|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇭🇺|🇷🇴|🇧🇬|🇬🇷|🇷🇸|🇭🇷|🇸🇮|🇸🇰|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇮🇸|🇱🇺|🇲🇹|🇨🇾|🇦🇱|🇷🇺|欧洲|歐洲|欧盟|歐盟|德国|德國|法兰克福|法蘭克福|柏林|慕尼黑|英国|英國|伦敦|曼彻斯特|伯明翰|法国|法國|巴黎|马赛|里昂|荷兰|荷蘭|阿姆斯特丹|鹿特丹|瑞士|苏黎世|日内瓦|瑞典|斯德哥尔摩|挪威|奥斯陆|芬兰|芬蘭|赫尔辛基|丹麦|丹麥|哥本哈根|西班牙|马德里|巴塞罗那|意大利|罗马|米兰|葡萄牙|里斯本|爱尔兰|愛爾蘭|都柏林|比利时|比利時|布鲁塞尔|布魯塞爾|奥地利|奧地利|维也纳|維也納|波兰|波蘭|华沙|華沙|捷克|布拉格|匈牙利|布达佩斯|布達佩斯|罗马尼亚|羅馬尼亞|布加勒斯特|保加利亚|保加利亞|索非亚|索菲亚|希腊|希臘|雅典|塞尔维亚|塞爾維亞|贝尔格莱德|貝爾格萊德|克罗地亚|克羅地亞|萨格勒布|薩格勒布|斯洛文尼亚|斯洛文尼亞|卢布尔雅那|盧布爾雅那|斯洛伐克|布拉迪斯拉发|布拉迪斯拉發|乌克兰|烏克蘭|基辅|基輔|爱沙尼亚|愛沙尼亞|塔林|拉脱维亚|拉脫維亞|里加|立陶宛|维尔纽斯|維爾紐斯|冰岛|冰島|雷克雅未克|卢森堡|盧布爾|马耳他|馬耳他|塞浦路斯|賽普勒斯|阿尔巴尼亚|阿爾巴尼亞|俄罗斯|俄羅斯|莫斯科|圣彼得堡|聖彼得堡)|(?:^|[^A-Za-z0-9&])(?:Deutschland|Germany|France|Netherlands|Holland|Switzerland|Sweden|Norway|Finland|Denmark|United[ _-]?Kingdom|England|Spain|Italy|Portugal|Ireland|Belgium|Austria|Poland|Czech|Hungary|Romania|Bulgaria|Greece|Serbia|Croatia|Slovenia|Slovakia|Ukraine|Estonia|Latvia|Lithuania|Iceland|Luxembourg|Malta|Cyprus|Albania|Russia|Europe|European|DE|DEU|FR|FRA|NL|NLD|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|GB|GBR|UK|ES|ESP|IT|ITA|PT|PRT|IE|IRL|BE|BEL|AT|AUT|PL|POL|CZ|CZE|HU|HUN|RO|ROU|BG|BGR|GR|GRC|RS|SRB|HR|HRV|SI|SVN|SK|SVK|UA|UKR|EE|EST|LV|LVA|LT|LTU|IS|ISL|LU|LUX|MT|MLT|CY|CYP|AL|ALB|RU|RUS)(?:[ _-]?\d+)?(?:$|[^A-Za-z0-9&]))|.*(?:^|[._ -])(?:(?:欧洲|歐洲|欧盟|歐盟|德国|德國|法兰克福|法蘭克福|柏林|慕尼黑|英国|英國|伦敦|曼彻斯特|伯明翰|法国|法國|巴黎|马赛|里昂|荷兰|荷蘭|阿姆斯特丹|鹿特丹|瑞士|苏黎世|日内瓦|瑞典|斯德哥尔摩|挪威|奥斯陆|芬兰|芬蘭|赫尔辛基|丹麦|丹麥|哥本哈根|西班牙|马德里|巴塞罗那|意大利|罗马|米兰|葡萄牙|里斯本|爱尔兰|愛爾蘭|都柏林|比利时|比利時|布鲁塞尔|布魯塞爾|奥地利|奧地利|维也纳|維也納|波兰|波蘭|华沙|華沙|捷克|布拉格|匈牙利|布达佩斯|布達佩斯|罗马尼亚|羅馬尼亞|布加勒斯特|保加利亚|保加利亞|索非亚|索菲亚|希腊|希臘|雅典|塞尔维亚|塞爾維亞|贝尔格莱德|貝爾格萊德|克罗地亚|克羅地亞|萨格勒布|薩格勒布|斯洛文尼亚|斯洛文尼亞|卢布尔雅那|盧布爾雅那|斯洛伐克|布拉迪斯拉发|布拉迪斯拉發|乌克兰|烏克蘭|基辅|基輔|爱沙尼亚|愛沙尼亞|塔林|拉脱维亚|拉脫維亞|里加|立陶宛|维尔纽斯|維爾紐斯|冰岛|冰島|雷克雅未克|卢森堡|盧布爾|马耳他|馬耳他|塞浦路斯|賽普勒斯|阿尔巴尼亚|阿爾巴尼亞|俄罗斯|俄羅斯|莫斯科|圣彼得堡|聖彼得堡)|(?:Deutschland|Germany|France|Netherlands|Holland|Switzerland|Sweden|Norway|Finland|Denmark|United[ _-]?Kingdom|England|Spain|Italy|Portugal|Ireland|Belgium|Austria|Poland|Czech|Hungary|Romania|Bulgaria|Greece|Serbia|Croatia|Slovenia|Slovakia|Ukraine|Estonia|Latvia|Lithuania|Iceland|Luxembourg|Malta|Cyprus|Albania|Russia|Europe|European|DE|DEU|FR|FRA|NL|NLD|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|GB|GBR|UK|ES|ESP|IT|ITA|PT|PRT|IE|IRL|BE|BEL|AT|AUT|PL|POL|CZ|CZE|HU|HUN|RO|ROU|BG|BGR|GR|GRC|RS|SRB|HR|HRV|SI|SVN|SK|SVK|UA|UKR|EE|EST|LV|LVA|LT|LTU|IS|ISL|LU|LUX|MT|MLT|CY|CYP|AL|ALB|RU|RUS)(?:[ _-]?\d+)?(?:$|[^A-Za-z0-9&]))))(?!.*(家宽|verizon$|blossom|🇭🇰|香港|(^|[^A-Za-z0-9])(HK|HKG|Hong([ _-]?Kong)?)([ _-]?\d+)?($|[^A-Za-z0-9])|🇹🇼|🇨🇳|HiNet|台湾|台北|(^|[^A-Za-z0-9])(TW|TWN|Tai|Taiwan)([ _-]?\d+)?($|[^A-Za-z0-9])|🇯🇵|日本|川日|东京|大阪|泉日|沪日|深日|埼玉|(^|[^A-Za-z0-9])(JP|JPN|Japan)([ _-]?\d+)?($|[^A-Za-z0-9])|🇸🇬|新加坡|狮城|(^|[^A-Za-z0-9])(SG|SGP|Singapore)([ _-]?\d+)?($|[^A-Za-z0-9])|🇺🇸|🇺🇲|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|(^|[^A-Za-z0-9])(US|USA|United[ _-]?States|States)([ _-]?\d+)?($|[^A-Za-z0-9])|直连|回国|校园|游戏|🎮|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|交流群|官方群|用户群|群组|社群|群聊|贩卖|倒卖|防止|国内|(^|[^A-Za-z0-9])(GAME|USE|USED|TOTAL|EXPIRE|EMAIL|Panel)($|[^A-Za-z0-9])|\d{4}-\d{2}-\d{2})).+"
 
 [Rule]
 # 本地兼容放行优先；远程业务之间的顺序在 Remote Rule 中维护。
 DOMAIN,dns.alidns.com,DIRECT
+# APNs 第 3 步：把下一行的 DIRECT 改为 Apple Push（关闭时改回 DIRECT）。
 DOMAIN-SUFFIX,push.apple.com,DIRECT
 DOMAIN,wetype.weixin.qq.com,DIRECT
 # 按顺序匹配：主动覆盖 → 兼容放行 → 基础拦截 → 国内媒体/直连 → 境外业务 → 通用分流 → IP/FINAL。
 # 局域网网段直连，避免被代理策略接管。
 IP-CIDR,192.168.50.0/24,DIRECT,no-resolve
 
-# === 本地直连规则（个人IP示例，仅本地使用） ===
-# 示例地址：192.168.0.1（请替换为自己的地址）
+# === 本地直连规则（个人IP勿公开） ===
 
 # === 个人优先规则 ===
 DOMAIN-SUFFIX,api.flyapi.tech,美国节点
 DOMAIN-SUFFIX,nodeseek.com,日本节点
 DOMAIN,rfc.uhdnow.com,RFC节点
-DOMAIN-SUFFIX,ggpht.com,YouTube
-DOMAIN-SUFFIX,ytimg.com,YouTube
-DOMAIN-SUFFIX,steamcontent.com,DIRECT
-DOMAIN,steampipe.akamaized.net,DIRECT
 
 # === 2. 国内 App 兼容放行 ===
 # 精确放行常见国内调度/解析端点；不对整个国内域名或全部云厂商做提前放行。
@@ -211,6 +213,14 @@ DOMAIN-SUFFIX,adobe.io,REJECT
 DOMAIN,ntb.lanjie100.com,REJECT
 DOMAIN,msmp.abchina.com.cn,REJECT
 IP-CIDR,180.76.76.200/32,REJECT,no-resolve
+# 拦截 Cloudflare Turnstile 触发的 WebRTC STUN 探测，避免跨策略组返回不同地区 IP
+AND,((PROTOCOL,UDP),(DEST-PORT,3478),(IP-CIDR,162.159.207.0/24,no-resolve)),REJECT
+DOMAIN,stun.cloudflare.com,REJECT
+DOMAIN,stun.l.google.com,REJECT
+DOMAIN,stun1.l.google.com,REJECT
+DOMAIN,stun2.l.google.com,REJECT
+DOMAIN,stun3.l.google.com,REJECT
+DOMAIN,stun4.l.google.com,REJECT
 
 # === 6. 国内媒体与通用直连 ===
 # 两个国内媒体业务组先匹配，组内仍默认 DIRECT；需要时可手动切换。
@@ -231,10 +241,17 @@ DOMAIN-SUFFIX,cursor.com,AI
 DOMAIN-SUFFIX,claudeusercontent.com,AI
 DOMAIN-SUFFIX,chatgpt.livekit.cloud,AI
 DOMAIN-SUFFIX,aicode.googleapis.com,AI
+# YouTube 图片与视频使用同一业务组。
+DOMAIN-SUFFIX,ytimg.com,YouTube
 
 # === 8. 通用流媒体、购物、CDN 与境外兜底 ===
 # Amazon 共用图片域名按购物处理；视频接口仍优先进入流媒体组。
 DOMAIN-SUFFIX,media-amazon.com,海淘
+# PT Tracker 兜底：仅匹配 tracker.* 开头子域（需 Loon Build 1008+，避免误伤 origin-tracker / p2p.tracker.*）
+DOMAIN-WILDCARD,tracker.*,DIRECT
+# Cloudflare 人机验证：拦截纯 IPv6 探测避免回退机房 IPv6，挑战域名显式归入 Proxy
+DOMAIN,brunhild.challenges.cloudflare.com,REJECT
+DOMAIN-SUFFIX,challenges.cloudflare.com,Proxy
 # 仅保留一份通用流媒体总集；Prime Video 端点先于 amazon.com 购物后缀。
 # Amazon/eBay 商品图必须先于通用 CDN。
 
@@ -261,9 +278,12 @@ https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/C
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/sg.list, policy=新加坡节点, tag=地区分流·新加坡, enabled=true
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/direct.list, policy=DIRECT, tag=地区分流·直连, enabled=true
 https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/AI/direct-ai.list, policy=DIRECT, tag=公益AI, enabled=true
-https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/PT/Domain.list, policy=日本节点, tag=PT站点, enabled=true
+https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/PT/Domain.list, policy=PT站点, tag=PT站点, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ChinaTelecom/ChinaTelecom.list, policy=DIRECT, tag=中国电信, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/iCloud/iCloud.list, policy=DIRECT, tag=iCloud直连, enabled=true
+# APNs 第 4 步：删掉下一行行首的「# 」（已预置 enabled=true）。
+# https://raw.githubusercontent.com/QuixoticHeart/rule-set/refs/heads/ruleset/loon/apns.list, policy=Apple Push, tag=Apple Push, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Ads_SukkaW.list, policy=REJECT, tag=基础去广告, enabled=true
 https://ruleset.skk.moe/List/non_ip/reject.conf, policy=REJECT, tag=基础去广告·补充, enabled=true
 https://ruleset.skk.moe/List/non_ip/reject-no-drop.conf, policy=REJECT-NO-DROP, tag=PCDN限制, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/BiliBili/BiliBili.list, policy=哔哩哔哩, tag=哔哩哔哩, enabled=true
@@ -309,8 +329,6 @@ https://ruleset.skk.moe/List/ip/telegram_asn.conf, policy=Telegram, tag=Telegram
 https://ruleset.skk.moe/List/ip/telegram.conf, policy=Telegram, tag=Telegram IP, enabled=true
 https://ruleset.skk.moe/List/ip/domestic.conf, policy=DIRECT, tag=国内IP补充, enabled=true
 https://ruleset.skk.moe/List/ip/china_ip.conf, policy=DIRECT, tag=中国大陆IP, enabled=true
-# 已在 [General] 去掉通知地址的绕行设置、并开启 Apple Push 组后，再取消下一行注释。
-# https://raw.githubusercontent.com/QuixoticHeart/rule-set/refs/heads/ruleset/loon/apns.list, policy=Apple Push, tag=Apple Push, enabled=false
 # UU 远程规则仅适用于 Loon for Mac，iOS 默认关闭。
 # https://raw.githubusercontent.com/allen0039/proxy-resource-hub/main/Rules/Loon/Custom/uuyuancheng.list, policy=DIRECT, tag=UU远程, enabled=false
 

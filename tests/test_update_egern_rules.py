@@ -161,9 +161,9 @@ class EgernRuleUpdaterTests(unittest.TestCase):
                 self.assertTrue((ROOT/url.removeprefix(routing.BASE)).is_file())
         rules=yaml.safe_load(routing.read(name))['rules']
         compound=[r['and'] for r in rules if 'and' in r]
-        self.assertEqual(len(compound),1)
-        self.assertEqual(compound[0]['policy'],'REJECT')
-        self.assertEqual(compound[0]['match'],[{'protocol':{'match':'udp'}},{'domain_suffix':{'match':'googlevideo.com'}}])
+        self.assertEqual(len(compound),5)
+        self.assertTrue(all(item['policy']=='REJECT' for item in compound))
+        self.assertIn([{'protocol':{'match':'udp'}},{'domain_suffix':{'match':'googlevideo.com'}}],[item['match'] for item in compound])
 
 if __name__ == "__main__":
     unittest.main()

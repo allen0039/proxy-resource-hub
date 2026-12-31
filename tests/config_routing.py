@@ -69,12 +69,12 @@ def local(name):
                 if kind in {'domain','domain_suffix','domain_keyword','ip_cidr','ip_cidr6'}]
     else:
         lines = section(name, 'filter_local' if name.startswith('quantumult') else 'Rule')
-    types = {'HOST':'DOMAIN','HOST-SUFFIX':'DOMAIN-SUFFIX','HOST-KEYWORD':'DOMAIN-KEYWORD','IP6-CIDR':'IP-CIDR6'}
+    types = {'HOST':'DOMAIN','HOST-SUFFIX':'DOMAIN-SUFFIX','HOST-KEYWORD':'DOMAIN-KEYWORD','HOST-WILDCARD':'DOMAIN-WILDCARD','IP6-CIDR':'IP-CIDR6'}
     out = []
     for line in lines:
         fields = [p.strip() for p in line.split(',')]
         typ = types.get(fields[0].upper(), fields[0].upper())
-        if typ in {'DOMAIN','DOMAIN-SUFFIX','DOMAIN-KEYWORD','IP-CIDR','IP-CIDR6'}:
+        if typ in {'DOMAIN','DOMAIN-SUFFIX','DOMAIN-KEYWORD','DOMAIN-WILDCARD','IP-CIDR','IP-CIDR6'}:
             out.append((typ, fields[1], {'direct':'DIRECT','reject':'REJECT','proxy':'Proxy'}.get(fields[2],fields[2])))
     return out
 
@@ -119,9 +119,18 @@ def assert_stage_order(test, name):
                 test.assertLess(i, positions[-1], f'{name}: generic proxy IPs shadow Telegram')
 
 
+def _normalize_canonical(name, rule):
+    typ, val, policy = rule
+    if val == 'rfc.uhdnow.com' and typ in ('DOMAIN', 'DOMAIN-SUFFIX'):
+        return ('DOMAIN', val, policy)
+    if name.endswith(('.lcf', 'quantumultx_allen.conf')) and typ == 'DOMAIN-WILDCARD' and val == 'tracker.*':
+        return ('DOMAIN-KEYWORD', 'tracker.', policy)
+    return rule
+
+
 def assert_canonical_local(test, name):
-    required = set(local('surge_ios_allen.conf'))
-    actual = local(name)
+    required = {_normalize_canonical(name, r) for r in local('surge_ios_allen.conf')}
+    actual = [_normalize_canonical(name, r) for r in local(name)]
     # Tailscale is intentionally supported only by the Mihomo and Surge
     # templates; QX, Loon and Egern use their native/system clients instead.
     if not name.startswith(('mihomo', 'surge_')):

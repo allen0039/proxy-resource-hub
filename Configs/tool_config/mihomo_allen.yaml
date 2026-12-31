@@ -1,7 +1,12 @@
 # Allen 维护 - Mihomo 配置
 # 导入前：在本地副本填写 `订阅一` 的 `url`。不要分享填写后的文件。
-# Tailscale 默认关闭，不用就不改。要开启，请用支持 Tailscale 的内核，搜索「Tailscale 第」按 1～3 步操作。
-# 要关闭：把这三处改回注释，再重新载入。
+#
+# 【Tailscale 开启步骤】（默认关闭，不用可跳过；需使用支持 Tailscale 的 Mihomo 内核，文中搜「Tailscale 第」定位）
+# 1. 取消下方 proxies 中 Tailscale 整块行首的「# 」（保留后面缩进空格）；auth-key 有密钥就填，没有则保留该行注释、启动后按日志链接登录。
+# 2. 在 dns.nameserver-policy 中，取消「+.ts.net: ts://Tailscale」行首的「# 」。
+# 3. 在 rules 中，取消「- DOMAIN-SUFFIX,ts.net,Tailscale」行首的「# 」（如需按 IP 访问，再按旁注取消对应 IP 规则注释）。
+# 4. 重新载入配置，用设备的完整 *.ts.net 地址验证；关闭时把上述三处改回注释即可。
+# （说明：fake-ip-filter 中的 +.ts.net 和 tailscale.com 直连规则已生效，开关时无需修改；本配置不含 APNs 代理开关，push.apple.com 默认直连。）
 
 proxy-providers:
   # 换订阅时，只替换对应订阅下的 url，不用改订阅名称。
@@ -9,7 +14,7 @@ proxy-providers:
     url: "获取到的订阅链接"
     type: http
     interval: 21600
-    filter: ^(?!.*(拒绝|直连|群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|提示|特别|访问|支持|教程|关注|更新|作者|加入|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|traffic))
+    exclude-filter: (拒绝|直连|交流群|官方群|用户群|群组|社群|群聊|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|提示|特别|访问|支持|教程|关注|更新|作者|加入|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|traffic)
     health-check:
       enable: true
       url: http://cp.cloudflare.com/generate_204
@@ -19,7 +24,7 @@ proxy-providers:
 #    url: "获取到的订阅链接"
 #    type: http
 #    interval: 21600
-#    filter: ^(?!.*(拒绝|直连|群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|套餐到期|流量重置|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|提示|特别|访问|支持|教程|关注|更新|作者|加入|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|traffic|Traffic|Expire|Reset))
+#    exclude-filter: (拒绝|直连|交流群|官方群|用户群|群组|社群|群聊|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|套餐到期|流量重置|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|提示|特别|访问|支持|教程|关注|更新|作者|加入|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|traffic|Traffic|Expire|Reset)
 #    health-check:
 #      enable: true
 #      url: http://cp.cloudflare.com/generate_204
@@ -64,7 +69,7 @@ find-process-mode: 'off'
 profile:
   store-selected: true
   store-fake-ip: true
-external-controller: 0.0.0.0:9090
+external-controller: 127.0.0.1:9090
 # Mihomo 控制接口（API）的访问口令，网页面板连接时填写；局域网访问建议使用强口令。
 secret: mihomo
 external-ui: ui
@@ -173,321 +178,91 @@ dns:
 proxy-groups:
   - name: Proxy
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - DIRECT
-      - 全部节点
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, DIRECT, 全部节点]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png
   - name: Final
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 家宽节点
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 家宽节点, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Final.png
   - name: Google
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png
   - name: AI
     type: select
-    proxies:
-      - 家宽节点
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [家宽节点, 香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/erdongchanyo/icon/main/Policy-Filter/OpenAI.png
   - name: Telegram
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy]
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Telegram.png
   - name: TikTok
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png
   - name: 国外社交
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Twitter.png
   - name: YouTube
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png
   - name: Netflix
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/erdongchanyo/icon/main/Policy-Filter/Netflix.png
   - name: Emby
     type: select
-    proxies:
-      - DIRECT
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - RFC节点
-      - Proxy
+    proxies: [DIRECT, 香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, RFC节点, Proxy]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Emby.png
   - name: Spotify
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png
   - name: 哔哩哔哩
     type: select
-    proxies:
-      - DIRECT
-      - 香港节点
-      - 新加坡节点
-      - 台湾节点
-      - Proxy
+    proxies: [DIRECT, 香港节点, 新加坡节点, 台湾节点, Proxy]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png
   - name: 国外媒体
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Streaming.png
   - name: 特殊媒体
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png
   - name: 国内媒体
     type: select
-    proxies:
-      - DIRECT
-      - Proxy
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 其他地区
+    proxies: [DIRECT, Proxy, 香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 其他地区]
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/StreamingSE.png
   - name: 海淘
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, DIRECT]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Amazon.png
   - name: PayPal
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png
   - name: Apple
     type: select
-    proxies:
-      - DIRECT
-      - Proxy
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 其他地区
+    proxies: [DIRECT, Proxy, 香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 其他地区]
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Apple.png
   - name: Microsoft
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/erdongchanyo/icon/main/Policy-Filter/Microsoft.png
   - name: OneDrive
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
-      - Microsoft
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT, Microsoft]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/OneDrive.png
   - name: 开发服务
     type: select
-    proxies:
-      - 美国节点
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [美国节点, 香港节点, 日本节点, 新加坡节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png
   - name: 游戏平台
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Game.png
   - name: CDN
     type: select
@@ -495,19 +270,12 @@ proxy-groups:
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cloudflare.png
   - name: 测速
     type: select
-    proxies:
-      - 香港节点
-      - 日本节点
-      - 新加坡节点
-      - 美国节点
-      - 台湾节点
-      - 欧洲节点
-      - 其他地区
-      - 日本故转
-      - 美国故转
-      - Proxy
-      - DIRECT
+    proxies: [香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, Proxy, DIRECT]
     icon: https://raw.githubusercontent.com/erdongchanyo/icon/main/Policy-Filter/Speedtest.png
+  - name: PT站点
+    type: select
+    proxies: [DIRECT, 香港节点, 日本节点, 新加坡节点, 美国节点, 台湾节点, 欧洲节点, 其他地区, 日本故转, 美国故转, RFC节点, Proxy, 全部节点]
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Download.png
   - name: 日本故转
     type: fallback
     use:
@@ -533,55 +301,48 @@ proxy-groups:
     include-all: true
     empty-fallback: DIRECT
     filter: (?i)(🇭🇰|香港|\b(HK|HKG|Hong)(\d+)?\b)
-    exclude-filter: (?i)(回国|校园|游戏|🎮|\bGAME\b|Tailscale|剩余流量|套餐到期|流量重置|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|\d{4}-\d{2}-\d{2}|\dG)
+    exclude-filter: (?i)(回国|校园|游戏|🎮|\bGAME\b|Tailscale|剩余流量|套餐到期|流量重置|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)?\s*(?:GB|TB)\b)
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png
   - name: 日本节点
     type: select
     include-all: true
     empty-fallback: DIRECT
     filter: (?i)(🇯🇵|日本|川日|东京|大阪|泉日|埼玉|\b(JP|JPN|Japan)(\d+)?\b)
-    exclude-filter: (?i)(回国|校园|游戏|🎮|\bGAME\b|Tailscale|剩余流量|套餐到期|流量重置|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|\d{4}-\d{2}-\d{2}|\dG)
+    exclude-filter: (?i)(回国|校园|游戏|🎮|\bGAME\b|Tailscale|剩余流量|套餐到期|流量重置|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)?\s*(?:GB|TB)\b)
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png
   - name: 新加坡节点
     type: select
     include-all: true
     empty-fallback: DIRECT
     filter: (?i)(🇸🇬|新加坡|狮城|\b(SG|SGP|Singapore)(\d+)?\b)
-    exclude-filter: (?i)(回国|校园|游戏|🎮|\bGAME\b|Tailscale|剩余流量|套餐到期|流量重置|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|\d{4}-\d{2}-\d{2}|\dG)
+    exclude-filter: (?i)(回国|校园|游戏|🎮|\bGAME\b|Tailscale|剩余流量|套餐到期|流量重置|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)?\s*(?:GB|TB)\b)
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png
   - name: 美国节点
     type: select
     include-all: true
     empty-fallback: DIRECT
     filter: (?i)(🇺🇸|🇺🇲|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|\b(US|USA|United States)(\d+)?\b)
-    exclude-filter: (?i)(回国|校园|游戏|🎮|\bGAME\b|Tailscale|剩余流量|套餐到期|流量重置|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|\d{4}-\d{2}-\d{2}|\dG)
+    exclude-filter: (?i)(回国|校园|游戏|🎮|\bGAME\b|Tailscale|剩余流量|套餐到期|流量重置|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)?\s*(?:GB|TB)\b)
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png
   - name: 台湾节点
     type: select
     include-all: true
     empty-fallback: DIRECT
     filter: (?i)(🇹🇼|🇨🇳|HiNet|台湾|\b(TW|TWN|Tai|Taiwan)(\d+)?\b)
-    exclude-filter: (?i)(回国|校园|游戏|🎮|\bGAME\b|Tailscale|剩余流量|套餐到期|流量重置|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|\d{4}-\d{2}-\d{2}|\dG)
+    exclude-filter: (?i)(回国|校园|游戏|🎮|\bGAME\b|Tailscale|剩余流量|套餐到期|流量重置|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)?\s*(?:GB|TB)\b)
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png
   - name: 欧洲节点
     type: select
     include-all: true
     empty-fallback: DIRECT
-    filter: (?i)^(?:(?:🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇪🇸|🇮🇹|🇵🇹|🇮🇪|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇭🇺|🇷🇴|🇧🇬|🇬🇷|🇷🇸|🇭🇷|🇸🇮|🇸🇰|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇮🇸|🇱🇺|🇲🇹|🇨🇾|🇦🇱|🇷🇺).*|.*(?:>>|>|→)\s*.*(?:(?:🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇪🇸|🇮🇹|🇵🇹|🇮🇪|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇭🇺|🇷🇴|🇧🇬|🇬🇷|🇷🇸|🇭🇷|🇸🇮|🇸🇰|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇮🇸|🇱🇺|🇲🇹|🇨🇾|🇦🇱|🇷🇺|Deutschland|Germany|France|Netherlands|Holland|Switzerland|Sweden|Norway|Finland|Denmark|United[
-      _-]?Kingdom|England|Spain|Italy|Portugal|Ireland|Belgium|Austria|Poland|Czech|Hungary|Romania|Bulgaria|Greece|Serbia|Croatia|Slovenia|Slovakia|Ukraine|Estonia|Latvia|Lithuania|Iceland|Luxembourg|Malta|Cyprus|Albania|Russia|欧洲|歐洲|欧盟|歐盟|Europe|European|德国|德國|法兰克福|法蘭克福|柏林|慕尼黑|英国|英國|伦敦|曼彻斯特|伯明翰|法国|法國|巴黎|马赛|里昂|荷兰|荷蘭|阿姆斯特丹|鹿特丹|瑞士|苏黎世|日内瓦|瑞典|斯德哥尔摩|挪威|奥斯陆|芬兰|芬蘭|赫尔辛基|丹麦|丹麥|哥本哈根|西班牙|马德里|巴塞罗那|意大利|罗马|米兰|葡萄牙|里斯本|爱尔兰|愛爾蘭|都柏林|比利时|比利時|布鲁塞尔|布魯塞爾|奥地利|奧地利|维也纳|維也納|波兰|波蘭|华沙|華沙|捷克|布拉格|匈牙利|布达佩斯|布達佩斯|罗马尼亚|羅馬尼亞|布加勒斯特|保加利亚|保加利亞|索非亚|索菲亚|希腊|希臘|雅典|塞尔维亚|塞爾維亞|贝尔格莱德|貝爾格萊德|克罗地亚|克羅地亞|萨格勒布|薩格勒布|斯洛文尼亚|斯洛文尼亞|卢布尔雅那|盧布爾雅那|斯洛伐克|布拉迪斯拉发|布拉迪斯拉發|乌克兰|烏克蘭|基辅|基輔|爱沙尼亚|愛沙尼亞|塔林|拉脱维亚|拉脫維亞|里加|立陶宛|维尔纽斯|維爾紐斯|冰岛|冰島|雷克雅未克|卢森堡|盧布爾|马耳他|馬耳他|塞浦路斯|賽普勒斯|阿尔巴尼亚|阿爾巴尼亞|俄罗斯|俄羅斯|莫斯科|圣彼得堡|聖彼得堡|DE|DEU|FR|FRA|NL|NLD|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|GB|GBR|UK|ES|ESP|IT|ITA|PT|PRT|IE|IRL|BE|BEL|AT|AUT|PL|POL|CZ|CZE|HU|HUN|RO|ROU|BG|BGR|GR|GRC|RS|SRB|HR|HRV|SI|SVN|SK|SVK|UA|UKR|EE|EST|LV|LVA|LT|LTU|IS|ISL|LU|LUX|MT|MLT|CY|CYP|AL|ALB|RU|RUS))$|.*(?:^|[._
-      -])(?:Deutschland|Germany|France|Netherlands|Holland|Switzerland|Sweden|Norway|Finland|Denmark|United[ _-]?Kingdom|England|Spain|Italy|Portugal|Ireland|Belgium|Austria|Poland|Czech|Hungary|Romania|Bulgaria|Greece|Serbia|Croatia|Slovenia|Slovakia|Ukraine|Estonia|Latvia|Lithuania|Iceland|Luxembourg|Malta|Cyprus|Albania|Russia|欧洲|歐洲|欧盟|歐盟|Europe|European|德国|德國|法兰克福|法蘭克福|柏林|慕尼黑|英国|英國|伦敦|曼彻斯特|伯明翰|法国|法國|巴黎|马赛|里昂|荷兰|荷蘭|阿姆斯特丹|鹿特丹|瑞士|苏黎世|日内瓦|瑞典|斯德哥尔摩|挪威|奥斯陆|芬兰|芬蘭|赫尔辛基|丹麦|丹麥|哥本哈根|西班牙|马德里|巴塞罗那|意大利|罗马|米兰|葡萄牙|里斯本|爱尔兰|愛爾蘭|都柏林|比利时|比利時|布鲁塞尔|布魯塞爾|奥地利|奧地利|维也纳|維也納|波兰|波蘭|华沙|華沙|捷克|布拉格|匈牙利|布达佩斯|布達佩斯|罗马尼亚|羅馬尼亞|布加勒斯特|保加利亚|保加利亞|索非亚|索菲亚|希腊|希臘|雅典|塞尔维亚|塞爾維亞|贝尔格莱德|貝爾格萊德|克罗地亚|克羅地亞|萨格勒布|薩格勒布|斯洛文尼亚|斯洛文尼亞|卢布尔雅那|盧布爾雅那|斯洛伐克|布拉迪斯拉发|布拉迪斯拉發|乌克兰|烏克蘭|基辅|基輔|爱沙尼亚|愛沙尼亞|塔林|拉脱维亚|拉脫維亞|里加|立陶宛|维尔纽斯|維爾紐斯|冰岛|冰島|雷克雅未克|卢森堡|盧布爾|马耳他|馬耳他|塞浦路斯|賽普勒斯|阿尔巴尼亚|阿爾巴尼亞|俄罗斯|俄羅斯|莫斯科|圣彼得堡|聖彼得堡|DE|DEU|FR|FRA|NL|NLD|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|GB|GBR|UK|ES|ESP|IT|ITA|PT|PRT|IE|IRL|BE|BEL|AT|AUT|PL|POL|CZ|CZE|HU|HUN|RO|ROU|BG|BGR|GR|GRC|RS|SRB|HR|HRV|SI|SVN|SK|SVK|UA|UKR|EE|EST|LV|LVA|LT|LTU|IS|ISL|LU|LUX|MT|MLT|CY|CYP|AL|ALB|RU|RUS)$)$
+    filter: (?i)(?:🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇪🇸|🇮🇹|🇵🇹|🇮🇪|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇭🇺|🇷🇴|🇧🇬|🇬🇷|🇷🇸|🇭🇷|🇸🇮|🇸🇰|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇮🇸|🇱🇺|🇲🇹|🇨🇾|🇦🇱|🇷🇺|欧洲|歐洲|欧盟|歐盟|德国|德國|英国|英國|法国|法國|荷兰|荷蘭|瑞士|瑞典|挪威|芬兰|芬蘭|丹麦|丹麥|西班牙|意大利|葡萄牙|爱尔兰|愛爾蘭|比利时|比利時|奥地利|奧地利|波兰|波蘭|捷克|匈牙利|罗马尼亚|羅馬尼亞|保加利亚|保加利亞|希腊|希臘|塞尔维亚|塞爾維亞|克罗地亚|克羅地亞|斯洛文尼亚|斯洛文尼亞|斯洛伐克|乌克兰|烏克蘭|爱沙尼亚|愛沙尼亞|拉脱维亚|拉脫維亞|立陶宛|冰岛|冰島|卢森堡|盧森堡|马耳他|馬耳他|塞浦路斯|賽普勒斯|阿尔巴尼亚|阿爾巴尼亞|俄罗斯|俄羅斯|(?:^|[^A-Za-z0-9])(?:DE|DEU|FR|FRA|NL|NLD|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|GB|GBR|UK|ES|ESP|IT|ITA|PT|PRT|IE|IRL|BE|BEL|AT|AUT|PL|POL|CZ|CZE|HU|HUN|RO|ROU|BG|BGR|GR|GRC|RS|SRB|HR|HRV|SI|SVN|SK|SVK|UA|UKR|EE|EST|LV|LVA|LT|LTU|IS|ISL|LU|LUX|MT|MLT|CY|CYP|AL|ALB|RU|RUS)(?:[ _-]?\d+)?(?:$|[^A-Za-z0-9&])|(?:^|[^A-Za-z0-9])(?:Germany|Deutschland|France|Netherlands|Holland|Switzerland|Sweden|Norway|Finland|Denmark|United[ _-]?Kingdom|England|Spain|Italy|Portugal|Ireland|Belgium|Austria|Poland|Czech|Hungary|Romania|Bulgaria|Greece|Serbia|Croatia|Slovenia|Slovakia|Ukraine|Estonia|Latvia|Lithuania|Iceland|Luxembourg|Malta|Cyprus|Albania|Russia)(?:[ _-]?\d+)?(?:$|[^A-Za-z0-9]))
     exclude-filter: (?i)(回国|校园|游戏|🎮|\bGAME\b|Tailscale)
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Germany.png
   - name: 其他地区
     type: select
     include-all: true
     empty-fallback: DIRECT
-    exclude-filter: (?i)(Tailscale|(?:(?:(?:🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇪🇸|🇮🇹|🇵🇹|🇮🇪|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇭🇺|🇷🇴|🇧🇬|🇬🇷|🇷🇸|🇭🇷|🇸🇮|🇸🇰|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇮🇸|🇱🇺|🇲🇹|🇨🇾|🇦🇱|🇷🇺).*|.*(?:>>|>|→)\s*.*(?:(?:🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇪🇸|🇮🇹|🇵🇹|🇮🇪|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇭🇺|🇷🇴|🇧🇬|🇬🇷|🇷🇸|🇭🇷|🇸🇮|🇸🇰|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇮🇸|🇱🇺|🇲🇹|🇨🇾|🇦🇱|🇷🇺|Deutschland|Germany|France|Netherlands|Holland|Switzerland|Sweden|Norway|Finland|Denmark|United[
-      _-]?Kingdom|England|Spain|Italy|Portugal|Ireland|Belgium|Austria|Poland|Czech|Hungary|Romania|Bulgaria|Greece|Serbia|Croatia|Slovenia|Slovakia|Ukraine|Estonia|Latvia|Lithuania|Iceland|Luxembourg|Malta|Cyprus|Albania|Russia|欧洲|歐洲|欧盟|歐盟|Europe|European|德国|德國|法兰克福|法蘭克福|柏林|慕尼黑|英国|英國|伦敦|曼彻斯特|伯明翰|法国|法國|巴黎|马赛|里昂|荷兰|荷蘭|阿姆斯特丹|鹿特丹|瑞士|苏黎世|日内瓦|瑞典|斯德哥尔摩|挪威|奥斯陆|芬兰|芬蘭|赫尔辛基|丹麦|丹麥|哥本哈根|西班牙|马德里|巴塞罗那|意大利|罗马|米兰|葡萄牙|里斯本|爱尔兰|愛爾蘭|都柏林|比利时|比利時|布鲁塞尔|布魯塞爾|奥地利|奧地利|维也纳|維也納|波兰|波蘭|华沙|華沙|捷克|布拉格|匈牙利|布达佩斯|布達佩斯|罗马尼亚|羅馬尼亞|布加勒斯特|保加利亚|保加利亞|索非亚|索菲亚|希腊|希臘|雅典|塞尔维亚|塞爾維亞|贝尔格莱德|貝爾格萊德|克罗地亚|克羅地亞|萨格勒布|薩格勒布|斯洛文尼亚|斯洛文尼亞|卢布尔雅那|盧布爾雅那|斯洛伐克|布拉迪斯拉发|布拉迪斯拉發|乌克兰|烏克蘭|基辅|基輔|爱沙尼亚|愛沙尼亞|塔林|拉脱维亚|拉脫維亞|里加|立陶宛|维尔纽斯|維爾紐斯|冰岛|冰島|雷克雅未克|卢森堡|盧布爾|马耳他|馬耳他|塞浦路斯|賽普勒斯|阿尔巴尼亚|阿爾巴尼亞|俄罗斯|俄羅斯|莫斯科|圣彼得堡|聖彼得堡|DE|DEU|FR|FRA|NL|NLD|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|GB|GBR|UK|ES|ESP|IT|ITA|PT|PRT|IE|IRL|BE|BEL|AT|AUT|PL|POL|CZ|CZE|HU|HUN|RO|ROU|BG|BGR|GR|GRC|RS|SRB|HR|HRV|SI|SVN|SK|SVK|UA|UKR|EE|EST|LV|LVA|LT|LTU|IS|ISL|LU|LUX|MT|MLT|CY|CYP|AL|ALB|RU|RUS))$|.*(?:^|[._
-      -])(?:Deutschland|Germany|France|Netherlands|Holland|Switzerland|Sweden|Norway|Finland|Denmark|United[ _-]?Kingdom|England|Spain|Italy|Portugal|Ireland|Belgium|Austria|Poland|Czech|Hungary|Romania|Bulgaria|Greece|Serbia|Croatia|Slovenia|Slovakia|Ukraine|Estonia|Latvia|Lithuania|Iceland|Luxembourg|Malta|Cyprus|Albania|Russia|欧洲|歐洲|欧盟|歐盟|Europe|European|德国|德國|法兰克福|法蘭克福|柏林|慕尼黑|英国|英國|伦敦|曼彻斯特|伯明翰|法国|法國|巴黎|马赛|里昂|荷兰|荷蘭|阿姆斯特丹|鹿特丹|瑞士|苏黎世|日内瓦|瑞典|斯德哥尔摩|挪威|奥斯陆|芬兰|芬蘭|赫尔辛基|丹麦|丹麥|哥本哈根|西班牙|马德里|巴塞罗那|意大利|罗马|米兰|葡萄牙|里斯本|爱尔兰|愛爾蘭|都柏林|比利时|比利時|布鲁塞尔|布魯塞爾|奥地利|奧地利|维也纳|維也納|波兰|波蘭|华沙|華沙|捷克|布拉格|匈牙利|布达佩斯|布達佩斯|罗马尼亚|羅馬尼亞|布加勒斯特|保加利亚|保加利亞|索非亚|索菲亚|希腊|希臘|雅典|塞尔维亚|塞爾維亞|贝尔格莱德|貝爾格萊德|克罗地亚|克羅地亞|萨格勒布|薩格勒布|斯洛文尼亚|斯洛文尼亞|卢布尔雅那|盧布爾雅那|斯洛伐克|布拉迪斯拉发|布拉迪斯拉發|乌克兰|烏克蘭|基辅|基輔|爱沙尼亚|愛沙尼亞|塔林|拉脱维亚|拉脫維亞|里加|立陶宛|维尔纽斯|維爾紐斯|冰岛|冰島|雷克雅未克|卢森堡|盧布爾|马耳他|馬耳他|塞浦路斯|賽普勒斯|阿尔巴尼亚|阿爾巴尼亞|俄罗斯|俄羅斯|莫斯科|圣彼得堡|聖彼得堡|DE|DEU|FR|FRA|NL|NLD|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|GB|GBR|UK|ES|ESP|IT|ITA|PT|PRT|IE|IRL|BE|BEL|AT|AUT|PL|POL|CZ|CZE|HU|HUN|RO|ROU|BG|BGR|GR|GRC|RS|SRB|HR|HRV|SI|SVN|SK|SVK|UA|UKR|EE|EST|LV|LVA|LT|LTU|IS|ISL|LU|LUX|MT|MLT|CY|CYP|AL|ALB|RU|RUS)$)|🇭🇰|香港|(^|[^A-Za-z0-9])(HK|HKG|Hong([
-      _-]?Kong)?)([ _-]?\d+)?($|[^A-Za-z0-9])|🇹🇼|🇨🇳|HiNet|台湾|台北|(^|[^A-Za-z0-9])(TW|TWN|Tai|Taiwan)([ _-]?\d+)?($|[^A-Za-z0-9])|🇯🇵|日本|川日|东京|大阪|泉日|沪日|深日|埼玉|(^|[^A-Za-z0-9])(JP|JPN|Japan)([
-      _-]?\d+)?($|[^A-Za-z0-9])|🇸🇬|新加坡|狮城|(^|[^A-Za-z0-9])(SG|SGP|Singapore)([ _-]?\d+)?($|[^A-Za-z0-9])|🇺🇸|🇺🇲|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|(^|[^A-Za-z0-9])(US|USA|United[
-      _-]?States|States)([ _-]?\d+)?($|[^A-Za-z0-9])|家宽|verizon$|blossom|直连|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|套餐到期|流量重置|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|群|交流群|官方群|用户群|群组|社群|群聊|贩卖|倒卖|防止|国内|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|GAME|\d{4}-\d{2}-\d{2}|\dG))
+    exclude-filter: (?i)(Tailscale|🇭🇰|🇹🇼|🇨🇳|HiNet|🇯🇵|🇸🇬|🇺🇸|🇺🇲|香港|台湾|日本|新加坡|美国|Hong([ _-]?Kong)?|Japan|Singapore|United[ _-]?States|(?:^|[^A-Za-z0-9])(?:HK|HKG|TW|TWN|JP|JPN|SG|SGP|US|USA)(?:[ _-]?\d+)?(?:$|[^A-Za-z0-9])|🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇪🇸|🇮🇹|🇵🇹|🇮🇪|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇭🇺|🇷🇴|🇧🇬|🇬🇷|🇷🇸|🇭🇷|🇸🇮|🇸🇰|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇮🇸|🇱🇺|🇲🇹|🇨🇾|🇦🇱|🇷🇺|欧洲|歐洲|欧盟|歐盟|德国|德國|英国|英國|法国|法國|荷兰|荷蘭|瑞士|瑞典|挪威|芬兰|芬蘭|丹麦|丹麥|西班牙|意大利|葡萄牙|爱尔兰|愛爾蘭|比利时|比利時|奥地利|奧地利|波兰|波蘭|捷克|匈牙利|罗马尼亚|羅馬尼亞|保加利亚|保加利亞|希腊|希臘|塞尔维亚|塞爾維亞|克罗地亚|克羅地亞|斯洛文尼亚|斯洛文尼亞|斯洛伐克|乌克兰|烏克蘭|爱沙尼亚|愛沙尼亞|拉脱维亚|拉脫維亞|立陶宛|冰岛|冰島|卢森堡|盧森堡|马耳他|馬耳他|塞浦路斯|賽普勒斯|阿尔巴尼亚|阿爾巴尼亞|俄罗斯|俄羅斯|(?:^|[^A-Za-z0-9])(?:DE|DEU|FR|FRA|NL|NLD|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|GB|GBR|UK|ES|ESP|IT|ITA|PT|PRT|IE|IRL|BE|BEL|AT|AUT|PL|POL|CZ|CZE|HU|HUN|RO|ROU|BG|BGR|GR|GRC|RS|SRB|HR|HRV|SI|SVN|SK|SVK|UA|UKR|EE|EST|LV|LVA|LT|LTU|IS|ISL|LU|LUX|MT|MLT|CY|CYP|AL|ALB|RU|RUS)(?:[ _-]?\d+)?(?:$|[^A-Za-z0-9&])|(?:^|[^A-Za-z0-9])(?:Germany|Deutschland|France|Netherlands|Holland|Switzerland|Sweden|Norway|Finland|Denmark|United[ _-]?Kingdom|England|Spain|Italy|Portugal|Ireland|Belgium|Austria|Poland|Czech|Hungary|Romania|Bulgaria|Greece|Serbia|Croatia|Slovenia|Slovakia|Ukraine|Estonia|Latvia|Lithuania|Iceland|Luxembourg|Malta|Cyprus|Albania|Russia)(?:[ _-]?\d+)?(?:$|[^A-Za-z0-9])|家宽|verizon$|blossom|直连|回国|校园|游戏|🎮|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|套餐到期|流量重置|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|交流群|官方群|用户群|群组|社群|群聊|贩卖|倒卖|防止|国内|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|GAME|\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)?\s*(?:GB|TB)\b)
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Static.png
   - name: RFC节点
     type: select
@@ -600,7 +361,7 @@ proxy-groups:
     type: select
     include-all: true
     empty-fallback: DIRECT
-    exclude-filter: (?i)(Tailscale|直连|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|套餐到期|流量重置|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|群|交流群|官方群|用户群|群组|社群|群聊|贩卖|倒卖|防止|国内|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|GAME|\d{4}-\d{2}-\d{2}|\dG)
+    exclude-filter: (?i)(Tailscale|直连|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|套餐到期|流量重置|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|交流群|官方群|用户群|群组|社群|群聊|贩卖|倒卖|防止|国内|Traffic|Expire|Reset|USE|USED|TOTAL|EMAIL|Panel|GAME|\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)?\s*(?:GB|TB)\b)
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png
 ## 分流规则
 rules:
@@ -611,18 +372,11 @@ rules:
   # 家庭子网直连示例（默认关闭）：仅在需要时替换成自己的实际网段，再取消下一行注释。
   # - IP-CIDR,192.168.0.0/24,DIRECT,no-resolve
   - DOMAIN-SUFFIX,tailscale.com,Proxy
-  # === 本地直连规则（个人IP示例，仅本地使用） ===
-  # 示例地址：192.168.0.1（请替换为自己的地址）
+  # === 本地直连规则（个人IP勿公开） ===
   # === 个人优先规则 ===
   - DOMAIN-SUFFIX,api.flyapi.tech,美国节点
   - DOMAIN-SUFFIX,nodeseek.com,日本节点
   - DOMAIN,rfc.uhdnow.com,RFC节点
-  - RULE-SET,google,Google
-  - DOMAIN-SUFFIX,ggpht.com,YouTube
-  - DOMAIN-SUFFIX,ytimg.com,YouTube
-  - DOMAIN-SUFFIX,steamcontent.com,DIRECT
-  - DOMAIN,steampipe.akamaized.net,DIRECT
-
   # === 02｜国内应用的域名查询直连 ===
   - DOMAIN-SUFFIX,amdc.m.taobao.com,DIRECT
   - DOMAIN-SUFFIX,amdcopen.m.taobao.com,DIRECT
@@ -660,7 +414,7 @@ rules:
   - RULE-SET,custom_sg,新加坡节点
   - RULE-SET,custom_direct,DIRECT
   - RULE-SET,direct-ai,DIRECT
-  - RULE-SET,pt_domain,日本节点
+  - RULE-SET,pt_domain,PT站点
   - RULE-SET,china_telecom,DIRECT,no-resolve
   - DOMAIN-SUFFIX,pool.ntp.org,DIRECT
 
@@ -682,6 +436,11 @@ rules:
   - DOMAIN,ntb.lanjie100.com,REJECT
   - DOMAIN,msmp.abchina.com.cn,REJECT
   - IP-CIDR,180.76.76.200/32,REJECT,no-resolve
+  # 拦截 Cloudflare Turnstile 触发的 WebRTC STUN 探测，避免跨策略组返回不同地区 IP（不影响 Tailscale/语音）
+  - AND,((NETWORK,UDP),(DST-PORT,3478),(IP-CIDR,162.159.207.0/24,no-resolve)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,3478),(DOMAIN-SUFFIX,stun.cloudflare.com)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,19302),(DOMAIN-SUFFIX,l.google.com)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,19302),(IP-CIDR,74.125.250.0/24,no-resolve)),REJECT
 
   # === 06｜国内媒体、测速和系统下载 ===
   - RULE-SET,biliintl_domain,哔哩哔哩,no-resolve
@@ -693,6 +452,7 @@ rules:
   - RULE-SET,apple_cn_domain,DIRECT,no-resolve
 
   # === 07｜安全浏览、AI 和开发服务 ===
+  - RULE-SET,google,Google
   - DOMAIN-SUFFIX,safebrowsing.google.com,Google
   - DOMAIN-SUFFIX,github.io,开发服务
   - DOMAIN-SUFFIX,githubassets.com,开发服务
@@ -707,6 +467,7 @@ rules:
   - RULE-SET,docker,开发服务,no-resolve
 
   # === 08｜媒体、网盘和支付 ===
+  - DOMAIN-SUFFIX,ytimg.com,YouTube
   - RULE-SET,youtube_domain,YouTube,no-resolve
   - RULE-SET,onedrive_domain,OneDrive,no-resolve
   - RULE-SET,tiktok_domain,TikTok,no-resolve
@@ -744,6 +505,11 @@ rules:
   # === 12｜CDN 和通用代理 ===
   - RULE-SET,cdn_domain,CDN
   - RULE-SET,cdn_skk,CDN,no-resolve
+  # PT Tracker 兜底：仅匹配 tracker.* 子域，置于去广告、Google、AI 之后避免误伤
+  - DOMAIN-KEYWORD,tracker.,DIRECT
+  # Cloudflare 人机验证：拦截纯 IPv6 探测避免回退机房 IPv6，挑战域名显式归入 Proxy
+  - DOMAIN,brunhild.challenges.cloudflare.com,REJECT
+  - DOMAIN-SUFFIX,challenges.cloudflare.com,Proxy
   - RULE-SET,geolocation-!cn,Proxy,no-resolve
   - RULE-SET,r59_gfw,Proxy,no-resolve
 
@@ -1120,6 +886,6 @@ rule-providers:
   cn_ip:
     type: http
     interval: 86400
-    behavior: classical
+    behavior: ipcidr
     format: text
     url: https://ruleset.skk.moe/Clash/ip/china_ip.txt
