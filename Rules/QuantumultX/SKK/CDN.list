@@ -3,9 +3,9 @@
 # Derived from https://github.com/SukkaW/Surge
 # Source: https://ruleset.skk.moe/List/domainset/cdn.conf
 # Source: https://ruleset.skk.moe/List/non_ip/cdn.conf
-# Upstream Last Updated: 2026-12-27T10:35:05.782Z (domainset)
+# Upstream Last Updated: 2026-12-30T15:24:19.783Z (domainset)
 # Upstream Last Updated: 2026-12-17T15:29:00.422Z (non_ip)
-# Rule count: 4796
+# Rule count: 4797
 
 host, 0x0.st, proxy
 host, eep.io, proxy
@@ -3115,6 +3115,7 @@ host, unleash.codeium.com, proxy
 host, updates2.signal.org, proxy
 host, use.fortawesome.com, proxy
 host, userpic.redgifs.com, proxy
+host, watch.tableplus.com, proxy
 host, web-assets.waze.com, proxy
 host, web-sdk.eyefitu.com, proxy
 host, webobjects2.cdw.com, proxy
