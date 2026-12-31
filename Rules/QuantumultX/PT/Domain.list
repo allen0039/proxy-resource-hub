@@ -1,9 +1,11 @@
 # Generated from Rules/Source/PT/Domain.txt by tools/generate_rules.py. Do not edit.
 
-# Allen 的 PT 站点（默认：日本节点）
+# Allen 的 PT 站点（默认：直连，由 PT站点 策略组控制，需要时可切日本节点等）
 host-suffix, agsvpt.com, proxy
 host-suffix, audiences.me, proxy
 host-suffix, btschool.club, proxy
+host-suffix, chdbits.xyz, proxy
+host-suffix, cinefiles.info, proxy
 host-suffix, crabpt.vip, proxy
 host-suffix, cyanbug.net, proxy
 host-suffix, discfan.net, proxy
@@ -13,10 +15,13 @@ host-suffix, hdfans.org, proxy
 host-suffix, hdhome.org, proxy
 host-suffix, hdkyl.in, proxy
 host-suffix, hdsky.me, proxy
+host-suffix, hdsky.my, proxy
 host-suffix, hhanclub.net, proxy
+host-suffix, hhanclub.top, proxy
 host-suffix, keepfrds.com, proxy
 host-suffix, lemonhd.club, proxy
 host-suffix, m-team.cc, proxy
+host-suffix, m-team.io, proxy
 host-suffix, momentpt.top, proxy
 host-suffix, nicept.net, proxy
 host-suffix, open.cd, proxy
@@ -24,16 +29,19 @@ host-suffix, ourbits.club, proxy
 host-suffix, piggo.me, proxy
 host-suffix, ptchdbits.co, proxy
 host-suffix, pterclub.com, proxy
+host-suffix, pterclub.net, proxy
 host-suffix, ptlgs.org, proxy
 host-suffix, ptsbao.club, proxy
 host-suffix, ptskit.com, proxy
 host-suffix, pttime.org, proxy
 host-suffix, qingwapt.com, proxy
+host-suffix, rainbowisland.co, proxy
 host-suffix, soulvoice.club, proxy
 host-suffix, springsunday.net, proxy
 host-suffix, sunnypt.top, proxy
 host-suffix, totheglory.im, proxy
 host-suffix, ubits.club, proxy
+host-suffix, uhddolby.com, proxy
 host-suffix, ultrahd.net, proxy
 host-suffix, zhuque.in, proxy
 host-suffix, zmpt.cc, proxy

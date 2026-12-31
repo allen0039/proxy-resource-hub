@@ -1,7 +1,9 @@
-# Allen 的 PT 站点（默认：日本节点）
+# Allen 的 PT 站点（默认：直连，由 PT站点 策略组控制，需要时可切日本节点等）
 agsvpt.com
 audiences.me
 btschool.club
+chdbits.xyz
+cinefiles.info
 crabpt.vip
 cyanbug.net
 discfan.net
@@ -11,10 +13,13 @@ hdfans.org
 hdhome.org
 hdkyl.in
 hdsky.me
+hdsky.my
 hhanclub.net
+hhanclub.top
 keepfrds.com
 lemonhd.club
 m-team.cc
+m-team.io
 momentpt.top
 nicept.net
 open.cd
@@ -22,16 +27,19 @@ ourbits.club
 piggo.me
 ptchdbits.co
 pterclub.com
+pterclub.net
 ptlgs.org
 ptsbao.club
 ptskit.com
 pttime.org
 qingwapt.com
+rainbowisland.co
 soulvoice.club
 springsunday.net
 sunnypt.top
 totheglory.im
 ubits.club
+uhddolby.com
 ultrahd.net
 zhuque.in
 zmpt.cc
